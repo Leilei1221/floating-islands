@@ -14,5 +14,7 @@ WS.island({
       {file: 'images/互動網頁分享_2_ChatGPT.png', caption: '互動網頁分享 2：ChatGPT'},
       {file: 'images/交辦工作入口_2_ChatGPT工作.png', caption: '交辦工作入口 2：ChatGPT 工作'}
     ]
-  }
+  },
+  roomArt: 'images/room.jpg',
+  guide: 'jiejie'
 });

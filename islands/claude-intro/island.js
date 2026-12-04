@@ -23,5 +23,7 @@ WS.island({
       {file: 'images/互動網頁分享_1_Claude.png', caption: '互動網頁分享 1：Claude'}
     ],
     points: ['先開：設定 → 功能 →「在雲端執行程式碼」，不開就不能用 Skill', '上傳：外掛程式 → 新增 → 上傳外掛程式（.zip／.skill／.md）', '呼叫：輸入「/」選技能，或直接講要做的事', '修改：技能「⋯」→「使用 Claude 編輯」']
-  }
+  },
+  roomArt: 'images/room.jpg',
+  guide: 'phoebe'
 });

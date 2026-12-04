@@ -13,5 +13,7 @@ WS.island({
       {file: 'images/交辦工作入口_1_Gemini任務.png', caption: '交辦工作入口 1：Gemini 任務'},
       {file: 'images/互動網頁分享_3_Gemini.png', caption: '互動網頁分享 3：Gemini'}
     ]
-  }
+  },
+  roomArt: 'images/room.jpg',
+  guide: 'odin'
 });

@@ -28,5 +28,7 @@ WS.island({
       {file: 'images/截圖 2026-11-17 上午10.36.43.png', caption: '操作圖 14（共 15 張）'},
       {file: 'images/messageImage_1794883068073.jpg', caption: '操作圖 15（共 15 張）'}
     ]
-  }
+  },
+  roomArt: 'images/room.jpg',
+  guide: 'xiaoxiong'
 });

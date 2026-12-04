@@ -55,6 +55,7 @@ h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0}
 /* 菲比對話框（在場景下方） */
 .talk{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0}
 .talk img{width:74px;height:auto;flex:none}
+.talk img.round{height:74px;object-fit:cover;object-position:50% 20%;border-radius:50%;border:2px solid #d9bc98;background:#fff8ec}
 .bubble{position:relative;padding:12px 18px;background:#fff;border:2px solid #d9bc98;border-radius:16px;flex:1}
 .bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:#d9bc98;border-left:0}
 .bubble .who{font-size:14px;color:#8a6a55}
@@ -91,6 +92,7 @@ li{margin:6px 0}
   .tag{display:none}
   .list{display:grid}
   .talk img{width:56px}
+  .talk img.round{height:56px}
 }
 @media (max-width:680px){
   .panel{margin:0;max-height:100vh;height:100%;border-radius:0}
@@ -108,7 +110,7 @@ li{margin:6px 0}
 .crowd .more{position:absolute;right:3%;bottom:4%;padding:2px 10px;border-radius:999px;background:rgba(255,251,240,.92);border:1px solid #c9a06c;font-size:clamp(11px,1.2vw,14px);font-weight:700}
 @keyframes hop{from{transform:translateY(0)}to{transform:translateY(-12%)}}
 .still .crowd .fi-fig{transition:opacity .6s}
-.headcount{position:absolute;left:12px;top:12px;z-index:2;padding:4px 12px;border-radius:999px;background:rgba(255,251,240,.94);border:2px solid #c9a06c;font-size:clamp(12px,1.4vw,15px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.headcount{position:absolute;left:12px;bottom:12px;z-index:2;padding:4px 12px;border-radius:999px;background:rgba(255,251,240,.94);border:2px solid #c9a06c;font-size:clamp(12px,1.4vw,15px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .headcount small{font-weight:400;color:#6a5144}
 .headcount[hidden]{display:none}
 </style>
@@ -139,6 +141,17 @@ const ROOM={img:'assets/room/room.jpg',
   fx:{candles:[[32.1,16.6],[38.3,11],[40.8,20],[59.1,20],[61.6,11],[67.6,16.6]],
       lamps:[[8.2,42],[92,42]],chandelier:[50,17.5],
       beams:[[35,30,18],[65.4,30,-18]],sparks:[[33.6,51],[26.5,34],[29.5,44],[30.6,30]]}};
+
+/* 引導員：island.js 寫 guide:'代號'；沒寫就是菲比。
+   寵物圖放 assets/guide/<代號>/：front 正面（平常）、threeq 前側（進場／講話）、side 側面（指向某一區）、smile 微笑大頭（對話框）
+   faces：側面圖原本朝哪邊，用來決定指向左右時要不要翻轉 */
+const GUIDES={
+  phoebe:{name:'菲比',faces:'right',pose:ROOM.pose,avatar:ROOM.talk},
+  bilu:{name:'必魯',faces:'left'},jiejie:{name:'姊姊',faces:'right'},odin:{name:'奧丁',faces:'left'},
+  xiaoxiong:{name:'小熊',faces:'left'},wazi:{name:'襪子',faces:'left'},huihui:{name:'灰灰',faces:'left'},
+  amao:{name:'阿毛',faces:'left'},meixin:{name:'美心',faces:'right'}};
+Object.entries(GUIDES).forEach(([k,g])=>{if(g.pose)return;const p='assets/guide/'+k+'/';
+  g.pose={wave:p+'threeq.png',sit:p+'front.png',point:p+'side.png',talk:p+'threeq.png'};g.avatar=p+'smile.png';g.round=true});
 
 const [id, zoneInHash] = location.hash.slice(1).split('/');
 const d = (window.ISLAND_DATA||{})[id], main = document.getElementById('main');
@@ -196,6 +209,7 @@ else{
   main.appendChild(el('h1',null,d.name+'教室'));
   main.appendChild(el('p','sub',[d.sub,d.slot].filter(Boolean).join('｜')));
   const art=d.roomArt?href(d.roomArt):ROOM.img, zpos=d.roomZones||ROOM.zones;
+  const G=GUIDES[d.guide]||GUIDES.phoebe;
 
   const scene=el('section','scene');scene.setAttribute('aria-label','教室');
   const stage=el('div','stage');const bg=el('img','bg');bg.src=art;bg.alt='';stage.appendChild(bg);
@@ -224,17 +238,17 @@ else{
     at('mote',x,y,20+Math.round(Math.random()*90),{'--dx':(Math.random()*60-30)+'px',animationDuration:(7+Math.random()*7)+'s',animationDelay:(-Math.random()*14)+'s'})}
   stage.insertBefore(fx,stage.querySelector('.hot'));
 
-  // 菲比：平常坐著呼吸，進場先揮手；滑到哪一區就指向哪一區
-  const ph=el('div','phoebe');const pi=el('img');pi.src=ROOM.pose.wave;pi.alt='引導員菲比';ph.appendChild(pi);stage.appendChild(ph);
-  Object.values(ROOM.pose).forEach(s=>{const im=new Image();im.src=s});
+  // 引導員：平常站著／坐著呼吸，進場先打招呼；滑到哪一區就轉向哪一區
+  const ph=el('div','phoebe');const pi=el('img');pi.src=G.pose.wave;pi.alt='引導員'+G.name;ph.appendChild(pi);stage.appendChild(ph);
+  Object.values(G.pose).forEach(s=>{const im=new Image();im.src=s});
   let poseTimer=0;
-  const pose=(name,flip)=>{const src=ROOM.pose[name];if(pi.getAttribute('src')===src&&pi.classList.contains('flip')===!!flip)return;
+  const pose=(name,flip)=>{const src=G.pose[name];if(pi.getAttribute('src')===src&&pi.classList.contains('flip')===!!flip)return;
     pi.classList.add('swap');setTimeout(()=>{pi.src=src;pi.classList.toggle('flip',!!flip);pi.classList.remove('swap')},180)};
   const idle=()=>{clearTimeout(poseTimer);poseTimer=setTimeout(()=>pose('sit'),400)};
-  setTimeout(()=>{if(pi.getAttribute('src')===ROOM.pose.wave)pose('sit')},2600);
+  setTimeout(()=>{if(pi.getAttribute('src')===G.pose.wave)pose('sit')},2600);
   stage.querySelectorAll('.hot').forEach(h=>{
     const cx=parseFloat(h.style.left)+parseFloat(h.style.width)/2-50;
-    const on=()=>{clearTimeout(poseTimer);focusX=cx/50;Math.abs(cx)<12?pose('talk'):pose('point',cx<0)};
+    const on=()=>{clearTimeout(poseTimer);focusX=cx/50;Math.abs(cx)<12?pose('talk'):pose('point',G.faces==='left'?cx>0:cx<0)};
     const off=()=>{focusX=null;idle()};
     h.addEventListener('pointerenter',on);h.addEventListener('focus',on);
     h.addEventListener('pointerleave',off);h.addEventListener('blur',off)});
@@ -266,9 +280,15 @@ else{
   const crowd=el('div','crowd');crowd.setAttribute('aria-hidden','true');stage.appendChild(crowd);
   const head=el('div','headcount');head.hidden=true;head.setAttribute('role','status');scene.appendChild(head);
   const MAX_FIG=24,figs=new Map();
-  const spot=()=>{const side=Math.random()<.5?-1:1;return[50+side*(10+Math.random()*26),75+Math.random()*9]};// 菲比站在中間，小人走兩側
-  const moveFig=f=>{const[x,y]=spot(),ox=parseFloat(f.style.left)||x;f.classList.toggle('flip',x<ox);
-    if(scene.classList.contains('still')){f.classList.remove('walk');return}
+  // 引導員站在中間，小人只走兩側：量引導員實際寬度（各寵物、各姿勢寬度不同，取看過的最寬），再留一點空隙
+  let guideHW=0;const figW=()=>{const f=crowd.querySelector('.fi-fig');return f&&stage.offsetWidth?f.offsetWidth/stage.offsetWidth*100:5};
+  const clear=()=>{if(stage.offsetWidth&&pi.offsetWidth)guideHW=Math.max(guideHW,pi.offsetWidth/stage.offsetWidth*50);return(guideHW||9)+figW()/2+3.5};
+  // 小人走動時留在原本那一側，不會從引導員背後穿過去
+  const spot=f=>{const cur=f&&parseFloat(f.style.left),side=cur?(cur<50?-1:1):(Math.random()<.5?-1:1),g=clear(),edge=50-figW()/2-6;return[50+side*(g+Math.random()*Math.max(1,edge-g)),75+Math.random()*9]};
+  const unblock=()=>{const g=clear();figs.forEach(f=>{if(Math.abs((parseFloat(f.style.left)||50)-50)<g)moveFig(f,true)})};
+  pi.addEventListener('load',unblock);window.addEventListener('resize',unblock);
+  const moveFig=(f,must)=>{const[x,y]=spot(f),ox=parseFloat(f.style.left)||x;f.classList.toggle('flip',x<ox);
+    if(scene.classList.contains('still')&&!must){f.classList.remove('walk');return}
     f.style.left=x+'%';f.style.top=y+'%';f.classList.add('walk');clearTimeout(f._stop);f._stop=setTimeout(()=>f.classList.remove('walk'),3200)};
   if(window.PRESENCE)PRESENCE.start({event:WS.eventId(),island:id,onChange(s){
     const here=s.people.filter(p=>p.island===id).sort((a,b)=>b.mine-a.mine);
@@ -283,8 +303,8 @@ else{
     if(s.visits)head.appendChild(el('small',null,'｜累計 '+(s.visits[id]||0)+' 人次'));
     head.hidden=false}});
 
-  const talk=el('div','talk');const ti=el('img');ti.src=ROOM.talk;ti.alt='';talk.appendChild(ti);
-  const bub=el('div','bubble');bub.appendChild(el('div','who','引導員 菲比'));
+  const talk=el('div','talk');const ti=el('img');ti.src=G.avatar;ti.alt='';if(G.round)ti.className='round';talk.appendChild(ti);
+  const bub=el('div','bubble');bub.appendChild(el('div','who','引導員 '+G.name));
   bub.appendChild(el('p',null,d.task?'這座島的任務：'+d.task:(d.info||'歡迎來到這座島！')));
   if(d.submit)bub.appendChild(el('p',null,'繳交方式：'+d.submit));
   bub.appendChild(el('p',null,'點書櫃、電視牆或筆記區，就能看教材喔！'));

@@ -12,5 +12,7 @@ WS.island({
     images: [
       {file: 'images/帳號怎麼選_登入vs連接器.png', caption: '帳號怎麼選：登入 vs 連接器'}
     ]
-  }
+  },
+  roomArt: 'images/room.jpg',
+  guide: 'wazi'
 });
