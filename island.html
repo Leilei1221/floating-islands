@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>島嶼教室</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fbefdb;color:#432d21;font:17px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:hidden}
+body.locked{overflow:hidden}
+a:focus-visible,button:focus-visible{outline:3px solid #6b4c95;outline-offset:2px}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px max(4vw,16px);background:#fff8eb;border-bottom:1px solid #e3cfb2}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border:1px solid #b99372;border-radius:8px;background:#fffaf0;color:inherit;text-decoration:none;font:inherit;cursor:pointer;margin:4px 6px 0 0}
+.btn:hover{background:#fff1d8}
+main{max-width:1200px;margin:0 auto;padding:18px max(3vw,12px) 48px}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0}
+.sub{margin:6px 0 14px;color:#6a5144}
+.empty-msg{padding:40px 0;color:#6a5144}
+
+/* 教室場景：圖與熱點放在同一層，一起縮放，位置永遠對齊 */
+.scene{position:relative;border-radius:18px;overflow:hidden;border:1px solid #e3cfb2;box-shadow:0 6px 24px rgba(120,80,40,.15);background:#f3e2c4}
+.stage{position:relative;width:100%;aspect-ratio:1774/887;transform:scale(1.04);transition:transform .25s ease-out;will-change:transform}
+.stage img.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hot{position:absolute;border:0;border-radius:18px;background:transparent;cursor:pointer;padding:0;font:inherit;color:inherit}
+.hot::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:0 0 0 3px rgba(255,236,170,0),0 0 0 rgba(255,220,120,0);transition:box-shadow .2s,background .2s}
+.hot:hover::after,.hot:focus-visible::after{background:rgba(255,245,200,.18);box-shadow:0 0 0 3px rgba(255,236,170,.95),0 0 28px rgba(255,214,110,.9)}
+.tag{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 12px;border-radius:999px;background:rgba(255,251,240,.95);border:2px solid #c9a06c;font-size:clamp(12px,1.4vw,17px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.tag small{font-weight:400;color:#6a5144;margin-left:4px}
+.hot.empty .tag{opacity:.75}
+.phoebe{position:absolute;left:50%;bottom:3%;height:34%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 6px 6px rgba(90,60,30,.35))}
+.phoebe img{height:100%;width:auto;display:block}
+
+/* 菲比對話框（在場景下方） */
+.talk{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0}
+.talk img{width:74px;height:auto;flex:none}
+.bubble{position:relative;padding:12px 18px;background:#fff;border:2px solid #d9bc98;border-radius:16px;flex:1}
+.bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:#d9bc98;border-left:0}
+.bubble .who{font-size:14px;color:#8a6a55}
+.bubble p{margin:4px 0}
+
+/* 手機用的三個大按鈕（桌機隱藏） */
+.list{display:none;gap:10px;margin-top:14px}
+.zone{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid #d9bc98;border-radius:14px;background:#fffdf8;color:inherit;font:inherit;cursor:pointer;text-align:left;box-shadow:0 3px 0 #e3cfb2}
+.zone .ic{font-size:28px;width:48px;text-align:center}
+.zone .name{font-weight:700;font-size:19px}
+.zone .count{font-size:15px;color:#6a5144}
+.zone.empty{opacity:.7}
+
+/* 面板 */
+.panel-wrap{position:fixed;inset:0;z-index:10;background:rgba(67,45,33,.35);display:none}
+.panel-wrap.open{display:block}
+.panel{max-width:900px;margin:4vh auto;max-height:92vh;overflow:auto;background:#fffaf0;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.panel-head{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 18px;background:#fff8eb;border-bottom:1px solid #e3cfb2}
+.panel-head h2{margin:0;font-size:22px}
+.panel-body{padding:8px 20px 28px}
+.panel-body h3{font-size:19px;margin:22px 0 8px}
+.grid{display:grid;gap:18px}
+figure{margin:0;background:#fff8e9;border:1px solid #e3cfb2;border-radius:12px;padding:12px}
+figure video,figure img{display:block;width:100%;height:auto;border-radius:8px;background:#eee}
+figcaption{margin-top:8px;font-weight:600}
+figcaption small{display:block;font-weight:400;color:#6a5144}
+ul{padding-left:1.2em;margin:0}
+li{margin:6px 0}
+.prompt{background:#fff;border:1px solid #d9bc98;border-radius:10px;padding:12px 14px;margin:10px 0}
+.prompt pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
+.soon{color:#6a5144}
+
+@media (max-width:760px){
+  .tag{display:none}
+  .list{display:grid}
+  .talk img{width:56px}
+}
+@media (max-width:680px){
+  .panel{margin:0;max-height:100vh;height:100%;border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){.stage{transition:none}}
+</style>
+<script src="core/ws.js"></script>
+<script>WS.loadEvent("");</script>
+<script>WS.loadIslands("");</script>
+<script>window.ISLAND_DATA = WS.build("");</script>
+</head>
+<body>
+<header><a class="btn" id="back" href="index-3d.html">← 回到群島地圖</a><span id="crumb"></span></header>
+<main id="main"></main>
+<div class="panel-wrap" id="wrap" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <div class="panel">
+    <div class="panel-head"><h2 id="ptitle"></h2><button class="btn" id="close" type="button">← 回到教室</button></div>
+    <div class="panel-body" id="pbody"></div>
+  </div>
+</div>
+<script>
+{
+/* 共用教室：背景圖與三區位置（百分比，相對於整張教室圖）。
+   某座島想換專屬教室：在 island.js 加 roomArt:'xxx.jpg' 與 roomZones:{library:[左,上,寬,高],...} */
+const ROOM={img:'assets/room/room.jpg',
+  zones:{library:[8,16,22.5,58],tv:[39,24,28,46],notes:[70.5,29,22,48]},
+  guide:'assets/guide/phoebe-wave.png',talk:'assets/guide/phoebe-talk.png'};
+
+const [id, zoneInHash] = location.hash.slice(1).split('/');
+const d = (window.ISLAND_DATA||{})[id], main = document.getElementById('main');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const base=d?(d.base||''):'', href=p=>encodeURI(base+p);
+document.getElementById('back').href='index-3d.html?event='+encodeURIComponent(WS.eventId())+(d&&!d.missing?'#'+id:'');
+
+const pg=(d&&d.page)||{};
+const files=d?[...(d.handouts||[]).filter(h=>h.file).map(h=>({label:h.label,file:h.file,dl:false})),...(d.practice||[]).map(p=>({label:p.label,file:p.file,dl:true}))]:[];
+const ZONES=[
+  {key:'library',icon:'📚',name:'圖書館',hint:'講義與下載檔',unit:'份教材',
+   count:()=>files.length+(pg.images||[]).length,
+   render(b){
+     if(files.length){b.appendChild(el('h3',null,'下載檔'));files.forEach(f=>{const a=el('a','btn',(f.dl?'⬇ ':'📄 ')+f.label);a.href=href(f.file);if(f.dl)a.setAttribute('download','');else{a.target='_blank';a.rel='noopener'}b.appendChild(a)})}
+     if((pg.images||[]).length){b.appendChild(el('h3',null,'講義'));const g=el('div','grid');pg.images.forEach(im=>{const f=el('figure');const i=el('img');i.src=href(im.file);i.alt=im.caption;i.loading='lazy';f.appendChild(i);f.appendChild(el('figcaption',null,im.caption));g.appendChild(f)});b.appendChild(g)}
+   }},
+  {key:'tv',icon:'📺',name:'電視牆',hint:'教學影片',unit:'支影片',
+   count:()=>(d.videos||[]).length,
+   render(b){const g=el('div','grid');(d.videos||[]).forEach(v=>{const f=el('figure');
+     if(v.file){const vid=el('video');vid.controls=true;vid.preload='metadata';vid.src=href(v.file);f.appendChild(vid)}
+     else if(v.url){const a=el('a','btn','在新分頁開啟影片 ↗');a.href=v.url;a.target='_blank';a.rel='noopener';f.appendChild(a)}
+     const c=el('figcaption',null,v.label);if(v.note)c.appendChild(el('small',null,v.note));f.appendChild(c);g.appendChild(f)});b.appendChild(g)}},
+  {key:'notes',icon:'📝',name:'筆記區',hint:'重點、小撇步、提示詞',unit:'則筆記',
+   count:()=>(pg.points||[]).length+(d.notes||[]).length+(d.prompts||[]).length,
+   render(b){
+     if((pg.points||[]).length){b.appendChild(el('h3',null,'重點'));const u=el('ul');pg.points.forEach(p=>u.appendChild(el('li',null,p)));b.appendChild(u)}
+     if((d.notes||[]).length){b.appendChild(el('h3',null,'小撇步'));const u=el('ul');d.notes.forEach(p=>u.appendChild(el('li',null,p)));b.appendChild(u)}
+     if((d.prompts||[]).length){b.appendChild(el('h3',null,'提示詞'));d.prompts.forEach(p=>{const box=el('div','prompt');box.appendChild(el('strong',null,p.label||'提示詞'));box.appendChild(el('pre',null,p.text));
+       const c=el('button','btn','複製');c.type='button';c.onclick=()=>copy(p.text,c);box.appendChild(c);b.appendChild(box)})}
+   }}
+];
+function copy(t,btn){const done=()=>{btn.textContent='已複製 ✓';setTimeout(()=>btn.textContent='複製',1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fallback(t,done));else fallback(t,done)}
+function fallback(t,done){const ta=el('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}
+
+const wrap=document.getElementById('wrap'),pbody=document.getElementById('pbody'),ptitle=document.getElementById('ptitle');
+let openedHere=false,lastBtn=null;
+function openZone(key){const z=ZONES.find(z=>z.key===key);if(!z)return;
+  ptitle.textContent=z.icon+' '+z.name;pbody.replaceChildren();
+  if(z.count())z.render(pbody);else pbody.appendChild(el('p','soon','這裡還在準備中，先到其他地方看看吧！'));
+  wrap.classList.add('open');document.body.classList.add('locked');document.getElementById('close').focus()}
+function closePanel(){wrap.classList.remove('open');document.body.classList.remove('locked');
+  pbody.querySelectorAll('video').forEach(v=>v.pause());if(lastBtn)lastBtn.focus()}
+function goZone(key,btn){lastBtn=btn;openedHere=true;location.hash=id+'/'+key}
+function leaveZone(){if(openedHere){openedHere=false;history.back()}else{history.replaceState(null,'','#'+id);closePanel()}}
+document.getElementById('close').onclick=leaveZone;
+wrap.addEventListener('click',e=>{if(e.target===wrap)leaveZone()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap.classList.contains('open'))leaveZone()});
+window.addEventListener('hashchange',()=>{const z=location.hash.slice(1).split('/')[1];if(z)openZone(z);else{openedHere=false;closePanel()}});
+
+if(!d||d.missing){main.appendChild(el('p','empty-msg',d&&d.missing?d.info:'找不到這座島。請從群島地圖重新點選。'))}
+else{
+  document.title=d.name+'｜島嶼教室';
+  document.getElementById('crumb').textContent=d.name+'・'+(d.sub||'');
+  main.appendChild(el('h1',null,d.name+'教室'));
+  main.appendChild(el('p','sub',[d.sub,d.slot].filter(Boolean).join('｜')));
+  const art=d.roomArt?href(d.roomArt):ROOM.img, zpos=d.roomZones||ROOM.zones;
+
+  const scene=el('section','scene');scene.setAttribute('aria-label','教室');
+  const stage=el('div','stage');const bg=el('img','bg');bg.src=art;bg.alt='';stage.appendChild(bg);
+  const list=el('div','list');
+  ZONES.forEach(z=>{const n=z.count(),label=n?n+' '+z.unit:'準備中',p=zpos[z.key];
+    const aria=z.name+'：'+z.hint+'，'+label;
+    if(p){const h=el('button','hot'+(n?'':' empty'));h.type='button';h.setAttribute('aria-label',aria);
+      Object.assign(h.style,{left:p[0]+'%',top:p[1]+'%',width:p[2]+'%',height:p[3]+'%'});
+      const t=el('span','tag',z.icon+' '+z.name);t.appendChild(el('small',null,label));h.appendChild(t);
+      h.onclick=()=>goZone(z.key,h);stage.appendChild(h)}
+    const b=el('button','zone'+(n?'':' empty'));b.type='button';b.setAttribute('aria-label',aria);
+    b.appendChild(el('span','ic',z.icon));const tx=el('span');tx.appendChild(el('span','name',z.name));tx.appendChild(el('br'));tx.appendChild(el('span','count',label));b.appendChild(tx);
+    b.onclick=()=>goZone(z.key,b);list.appendChild(b)});
+  const ph=el('div','phoebe');const pi=el('img');pi.src=ROOM.guide;pi.alt='引導員菲比';ph.appendChild(pi);stage.appendChild(ph);
+  scene.appendChild(stage);main.appendChild(scene);
+
+  // 滑鼠移動時畫面微微跟著轉，增加立體感（減少動態設定時不動）
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&matchMedia('(hover: hover)').matches){
+    scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      stage.style.transform='scale(1.04) translate('+(-x*2.2).toFixed(2)+'%,'+(-y*1.6).toFixed(2)+'%)'});
+    scene.addEventListener('pointerleave',()=>{stage.style.transform='scale(1.04)'});
+  }
+
+  const talk=el('div','talk');const ti=el('img');ti.src=ROOM.talk;ti.alt='';talk.appendChild(ti);
+  const bub=el('div','bubble');bub.appendChild(el('div','who','引導員 菲比'));
+  bub.appendChild(el('p',null,d.task?'這座島的任務：'+d.task:(d.info||'歡迎來到這座島！')));
+  if(d.submit)bub.appendChild(el('p',null,'繳交方式：'+d.submit));
+  bub.appendChild(el('p',null,'點書櫃、電視牆或筆記區，就能看教材喔！'));
+  talk.appendChild(bub);main.appendChild(talk);main.appendChild(list);
+  if(zoneInHash)openZone(zoneInHash);
+}
+}
+</script>
+</body>
+</html>
