@@ -12,9 +12,11 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 @media(max-width:599px){header{padding:10px 12px}#card{top:auto;bottom:48px;right:12px;width:calc(100% - 24px);padding:16px}#labels .label{font-size:12px;min-height:32px;padding:3px 6px}#scene:not(.focused) #labels .label{margin-top:var(--mobile-offset,0px)}}
 #card{max-height:calc(100% - 44px);overflow-y:auto}#card .isub{margin:4px 0 0;color:#6a5144;font-size:14px}#card h3{margin:14px 0 4px;font-size:16px}#card .itask{margin:0;font-size:15px}.mats{display:grid;gap:6px;margin-top:6px}.mat{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border:1px solid #b99372;border-radius:8px;background:#fffaf0;color:#432d21;text-decoration:none;font-size:14px;line-height:1.35}.mat:hover{background:#fff}.mat:focus-visible{outline:3px solid #6b4c95;outline-offset:2px}.mat .k{flex:none;font-size:12px;padding:1px 6px;border-radius:4px;background:#eadbbd}.mat.open{justify-content:center;margin-top:12px;background:#6b4c95;border-color:#6b4c95;color:#fff;font-weight:700;font-size:15px}
 @media(max-width:599px){#card{max-height:62%}}
+.fi-who{display:inline-flex;align-items:flex-end;gap:1px;margin-left:6px;padding:0 6px;border-radius:999px;background:#fff1d8;border:1px solid #d9bc98;font-size:12px;font-weight:700;line-height:1.6;vertical-align:middle}.fi-who .fi-fig{width:9px}.fi-who .fi-fig b{display:none}.fi-who[hidden]{display:none}.fi-fig svg{display:block;width:100%;height:auto}.fi-total{margin:2px 0 0;font-size:14px;font-weight:700;color:#6a4b8a}.fi-total[hidden]{display:none}.fi-card{margin:8px 0 0;padding:4px 10px;border-radius:999px;background:#fff1d8;border:1px solid #d9bc98;font-size:14px;font-weight:700;display:inline-block}
 [hidden]{display:none!important}
 </style>
 <script src="core/ws.js"></script>
+<script src="core/presence.js"></script>
 <script>WS.loadEvent("");</script>
 <script>WS.loadIslands("");</script>
 <script>window.ISLAND_DATA = WS.build("");</script>
@@ -152,6 +154,7 @@ function renderCard(island) {
   const box = document.querySelector('#island-details'); box.replaceChildren();
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const sub = [d.sub, d.slot].filter(Boolean).join('｜'); if (sub) box.appendChild(el('p','isub',sub));
+  if (!island.closed) { const c = el('p','fi-card'); c.dataset.island = island.id; c.hidden = !window.fiCrowdLine; if (window.fiCrowdLine) c.textContent = window.fiCrowdLine(island.id); box.appendChild(c); }
   if (d.task) { box.appendChild(el('h3',null,'學員任務')); box.appendChild(el('p','itask',d.task)); }
   else box.appendChild(el('p','itask', island.closed ? '這座島本場沒有安排課程。' : (d.info || '')));
   const page = 'island.html?event=' + encodeURIComponent(WS.eventId()) + '#' + island.id;
@@ -894,6 +897,22 @@ if (window.THREE || new URLSearchParams(location.search).has('flat')) {
   local.onload=boot;
   local.onerror=flatMode;
   document.head.appendChild(local);
+}
+// 在線學員：島名標籤旁顯示此刻人數與小人，說明卡顯示此刻人數與累計人次（core/presence.js）
+if (window.PRESENCE) {
+  const total = document.createElement('p'); total.className = 'fi-total'; total.hidden = true; total.setAttribute('role','status');
+  document.querySelector('header h1').parentElement.appendChild(total);
+  for (const island of ISL) { if (island.closed) continue;
+    const w = document.createElement('span'); w.className = 'fi-who'; w.hidden = true; w.setAttribute('aria-hidden','true'); island.who = island.button.appendChild(w); }
+  PRESENCE.start({event: WS.eventId(), island: null, onChange(s) {
+    window.fiCrowdLine = id => '👥 此刻 ' + (s.online[id]||0) + ' 人在教室' + (s.visits ? '｜累計 ' + (s.visits[id]||0) + ' 人次' : '');
+    total.textContent = '👥 目前 ' + s.total + ' 人在群島上'; total.hidden = false;
+    for (const island of ISL) { if (!island.who) continue; const n = s.online[island.id]||0;
+      island.who.replaceChildren(); island.who.hidden = !n;
+      if (n) { s.people.filter(p => p.island === island.id).slice(0,4).forEach(p => island.who.appendChild(PRESENCE.figure(p.look,false))); island.who.append(' ' + n); }
+      island.button.setAttribute('aria-label', island.name + (n ? '，此刻 ' + n + ' 人在教室' : '')); }
+    const c = document.querySelector('.fi-card'); if (c) { c.textContent = window.fiCrowdLine(c.dataset.island); c.hidden = false; }
+  }});
 }
 </script>
 </body>

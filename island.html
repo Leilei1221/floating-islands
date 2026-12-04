@@ -96,8 +96,24 @@ li{margin:6px 0}
   .panel{margin:0;max-height:100vh;height:100%;border-radius:0}
 }
 #power[aria-pressed="true"]{background:#f1e3c8}
+
+/* 在線學員：地板上走動的小人＋人數 */
+.crowd{position:absolute;inset:0;pointer-events:none;transform:translateZ(45px);transform-style:preserve-3d}
+.crowd .fi-fig{position:absolute;width:clamp(26px,4.4%,64px);transform:translate(-50%,-100%);transition:left 3.2s linear,top 3.2s linear,opacity .6s;opacity:0}
+.crowd .fi-fig.in{opacity:1}
+.crowd .fi-fig.walk svg{animation:hop .45s ease-in-out infinite alternate}
+.crowd .fi-fig.flip svg{scale:-1 1}
+.fi-fig svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(80,50,20,.35))}
+.fi-fig b{position:absolute;left:50%;top:-1.3em;transform:translateX(-50%);font-size:clamp(10px,1.1vw,13px);background:#fffaf0;border:1px solid #c9a06c;border-radius:999px;padding:0 6px;line-height:1.5;white-space:nowrap}
+.crowd .more{position:absolute;right:3%;bottom:4%;padding:2px 10px;border-radius:999px;background:rgba(255,251,240,.92);border:1px solid #c9a06c;font-size:clamp(11px,1.2vw,14px);font-weight:700}
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-12%)}}
+.still .crowd .fi-fig{transition:opacity .6s}
+.headcount{position:absolute;left:12px;top:12px;z-index:2;padding:4px 12px;border-radius:999px;background:rgba(255,251,240,.94);border:2px solid #c9a06c;font-size:clamp(12px,1.4vw,15px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.headcount small{font-weight:400;color:#6a5144}
+.headcount[hidden]{display:none}
 </style>
 <script src="core/ws.js"></script>
+<script src="core/presence.js"></script>
 <script>WS.loadEvent("");</script>
 <script>WS.loadIslands("");</script>
 <script>window.ISLAND_DATA = WS.build("");</script>
@@ -245,6 +261,27 @@ else{
   document.addEventListener('visibilitychange',wake);
   window.addEventListener('hashchange',()=>setTimeout(wake,0));
   apply();wake();
+
+  // 在線學員：每人一個匿名小人，在地毯上走動；左上角顯示此刻人數與累計人次
+  const crowd=el('div','crowd');crowd.setAttribute('aria-hidden','true');stage.appendChild(crowd);
+  const head=el('div','headcount');head.hidden=true;head.setAttribute('role','status');scene.appendChild(head);
+  const MAX_FIG=24,figs=new Map();
+  const spot=()=>{const side=Math.random()<.5?-1:1;return[50+side*(10+Math.random()*26),75+Math.random()*9]};// 菲比站在中間，小人走兩側
+  const moveFig=f=>{const[x,y]=spot(),ox=parseFloat(f.style.left)||x;f.classList.toggle('flip',x<ox);
+    if(scene.classList.contains('still')){f.classList.remove('walk');return}
+    f.style.left=x+'%';f.style.top=y+'%';f.classList.add('walk');clearTimeout(f._stop);f._stop=setTimeout(()=>f.classList.remove('walk'),3200)};
+  if(window.PRESENCE)PRESENCE.start({event:WS.eventId(),island:id,onChange(s){
+    const here=s.people.filter(p=>p.island===id).sort((a,b)=>b.mine-a.mine);
+    const shown=here.slice(0,MAX_FIG),keys=new Set(shown.map(p=>p.key));
+    figs.forEach((f,k)=>{if(!keys.has(k)){f.classList.remove('in');setTimeout(()=>f.remove(),600);clearInterval(f._t);figs.delete(k)}});
+    shown.forEach(p=>{if(figs.has(p.key))return;const f=PRESENCE.figure(p.look,p.mine);const[x,y]=spot();
+      f.style.left=x+'%';f.style.top=y+'%';crowd.appendChild(f);figs.set(p.key,f);
+      requestAnimationFrame(()=>f.classList.add('in'));f._t=setInterval(()=>{if(!document.hidden&&Math.random()<.5)moveFig(f)},3500+Math.random()*2500)});
+    let more=crowd.querySelector('.more');const extra=here.length-shown.length;
+    if(extra>0){if(!more){more=el('div','more');crowd.appendChild(more)}more.textContent='還有 '+extra+' 人'}else if(more)more.remove();
+    head.replaceChildren('👥 此刻 '+here.length+' 人在這間教室');
+    if(s.visits)head.appendChild(el('small',null,'｜累計 '+(s.visits[id]||0)+' 人次'));
+    head.hidden=false}});
 
   const talk=el('div','talk');const ti=el('img');ti.src=ROOM.talk;ti.alt='';talk.appendChild(ti);
   const bub=el('div','bubble');bub.appendChild(el('div','who','引導員 菲比'));
