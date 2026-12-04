@@ -18,17 +18,39 @@ h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0}
 .empty-msg{padding:40px 0;color:#6a5144}
 
 /* 教室場景：圖與熱點放在同一層，一起縮放，位置永遠對齊 */
-.scene{position:relative;border-radius:18px;overflow:hidden;border:1px solid #e3cfb2;box-shadow:0 6px 24px rgba(120,80,40,.15);background:#f3e2c4}
-.stage{position:relative;width:100%;aspect-ratio:1774/887;transform:scale(1.04);transition:transform .25s ease-out;will-change:transform}
+.scene{position:relative;border-radius:18px;overflow:hidden;border:1px solid #e3cfb2;box-shadow:0 6px 24px rgba(120,80,40,.15);background:#f3e2c4;perspective:900px;perspective-origin:50% 45%}
+.stage{position:relative;width:100%;aspect-ratio:1774/887;transform:scale(1.09);transform-style:preserve-3d;will-change:transform}
 .stage img.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 2.5D 景深：圖層用 translateZ 前後錯開，視角轉動時前景移得比背景多 */
+.fx{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d}
+.fx>*{position:absolute;pointer-events:none}
+.glow{width:5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,226,140,.85) 0,rgba(255,200,90,.35) 35%,rgba(255,190,80,0) 70%);mix-blend-mode:screen;animation:flicker 2.3s ease-in-out infinite alternate}
+.glow.big{width:13%;animation:pulse 5s ease-in-out infinite alternate}
+.glow.lamp{width:7%}
+.beam{width:13%;height:62%;transform-origin:top center;background:linear-gradient(180deg,rgba(255,244,200,.55),rgba(255,230,160,.18) 70%,rgba(255,230,160,0));filter:blur(6px);mix-blend-mode:screen;animation:beam 7s ease-in-out infinite alternate}
+.screen{left:41.2%;top:33.4%;width:17.6%;height:21.2%;overflow:hidden;border-radius:4px}
+.screen::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0));animation:sweep 7s ease-in-out infinite}
+.mote{width:.55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6d2 0,rgba(255,226,150,.7) 45%,rgba(255,220,140,0) 70%);opacity:0;animation:mote linear infinite}
+.spark{width:1.6%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0,rgba(214,190,255,.8) 30%,rgba(200,170,255,0) 70%);border-radius:50%;animation:twinkle 2.8s ease-in-out infinite}
+@keyframes flicker{0%{opacity:.55;transform:translate(-50%,-50%) scale(.9)}40%{opacity:.95;transform:translate(-50%,-52%) scale(1.06)}70%{opacity:.7;transform:translate(-50%,-50%) scale(.96)}100%{opacity:1;transform:translate(-50%,-51%) scale(1.1)}}
+@keyframes pulse{from{opacity:.55;transform:translate(-50%,-50%) scale(.92)}to{opacity:.95;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes beam{from{opacity:.45}to{opacity:.9}}
+@keyframes sweep{0%,60%{left:-60%}100%{left:120%}}
+@keyframes mote{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}85%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),-140px)}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:translate(-50%,-50%) scale(.6)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes breathe{from{transform:scaleY(1)}to{transform:scaleY(1.025)}}
+.still *{animation-play-state:paused!important}
+.still .mote{display:none}
 .hot{position:absolute;border:0;border-radius:18px;background:transparent;cursor:pointer;padding:0;font:inherit;color:inherit}
 .hot::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:0 0 0 3px rgba(255,236,170,0),0 0 0 rgba(255,220,120,0);transition:box-shadow .2s,background .2s}
 .hot:hover::after,.hot:focus-visible::after{background:rgba(255,245,200,.18);box-shadow:0 0 0 3px rgba(255,236,170,.95),0 0 28px rgba(255,214,110,.9)}
 .tag{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 12px;border-radius:999px;background:rgba(255,251,240,.95);border:2px solid #c9a06c;font-size:clamp(12px,1.4vw,17px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .tag small{font-weight:400;color:#6a5144;margin-left:4px}
 .hot.empty .tag{opacity:.75}
-.phoebe{position:absolute;left:50%;bottom:3%;height:34%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 6px 6px rgba(90,60,30,.35))}
-.phoebe img{height:100%;width:auto;display:block}
+.phoebe{position:absolute;left:50%;bottom:7%;height:30%;transform:translateX(-50%) translateZ(90px);pointer-events:none;filter:drop-shadow(0 6px 6px rgba(90,60,30,.35))}
+.phoebe img{height:100%;width:auto;display:block;transform-origin:50% 100%;animation:breathe 1.8s ease-in-out infinite alternate;transition:opacity .18s}
+.phoebe img.flip{scale:-1 1}
+.phoebe img.swap{opacity:0}
 
 /* 菲比對話框（在場景下方） */
 .talk{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0}
@@ -73,7 +95,7 @@ li{margin:6px 0}
 @media (max-width:680px){
   .panel{margin:0;max-height:100vh;height:100%;border-radius:0}
 }
-@media (prefers-reduced-motion:reduce){.stage{transition:none}}
+#power[aria-pressed="true"]{background:#f1e3c8}
 </style>
 <script src="core/ws.js"></script>
 <script>WS.loadEvent("");</script>
@@ -81,7 +103,7 @@ li{margin:6px 0}
 <script>window.ISLAND_DATA = WS.build("");</script>
 </head>
 <body>
-<header><a class="btn" id="back" href="index-3d.html">← 回到群島地圖</a><span id="crumb"></span></header>
+<header><a class="btn" id="back" href="index-3d.html">← 回到群島地圖</a><span><span id="crumb"></span> <button class="btn" id="power" type="button" aria-pressed="false" hidden>省電模式</button></span></header>
 <main id="main"></main>
 <div class="panel-wrap" id="wrap" role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="panel">
@@ -95,7 +117,12 @@ li{margin:6px 0}
    某座島想換專屬教室：在 island.js 加 roomArt:'xxx.jpg' 與 roomZones:{library:[左,上,寬,高],...} */
 const ROOM={img:'assets/room/room.jpg',
   zones:{library:[8,16,22.5,58],tv:[39,24,28,46],notes:[70.5,29,22,48]},
-  guide:'assets/guide/phoebe-wave.png',talk:'assets/guide/phoebe-talk.png'};
+  guide:'assets/guide/phoebe-wave.png',talk:'assets/guide/phoebe-talk.png',
+  pose:{wave:'assets/guide/phoebe-wave.png',sit:'assets/guide/phoebe-sit.png',point:'assets/guide/phoebe-point.png',talk:'assets/guide/phoebe-talk.png'},
+  /* 共用教室的光影位置（百分比，對準 room.jpg）；專屬教室不套用 */
+  fx:{candles:[[32.1,16.6],[38.3,11],[40.8,20],[59.1,20],[61.6,11],[67.6,16.6]],
+      lamps:[[8.2,42],[92,42]],chandelier:[50,17.5],
+      beams:[[35,30,18],[65.4,30,-18]],sparks:[[33.6,51],[26.5,34],[29.5,44],[30.6,30]]}};
 
 const [id, zoneInHash] = location.hash.slice(1).split('/');
 const d = (window.ISLAND_DATA||{})[id], main = document.getElementById('main');
@@ -166,15 +193,58 @@ else{
     const b=el('button','zone'+(n?'':' empty'));b.type='button';b.setAttribute('aria-label',aria);
     b.appendChild(el('span','ic',z.icon));const tx=el('span');tx.appendChild(el('span','name',z.name));tx.appendChild(el('br'));tx.appendChild(el('span','count',label));b.appendChild(tx);
     b.onclick=()=>goZone(z.key,b);list.appendChild(b)});
-  const ph=el('div','phoebe');const pi=el('img');pi.src=ROOM.guide;pi.alt='引導員菲比';ph.appendChild(pi);stage.appendChild(ph);
+  // 光影特效層：放在熱點之前，不擋點擊
+  const fx=el('div','fx');fx.setAttribute('aria-hidden','true');
+  const at=(cls,x,y,z,extra)=>{const e=el('div',cls);e.style.left=x+'%';e.style.top=y+'%';if(z)e.style.translate='0 0 '+z+'px';if(extra)Object.assign(e.style,extra);fx.appendChild(e);return e};
+  if(!d.roomArt){const F=ROOM.fx;
+    F.beams.forEach(([x,y,r])=>at('beam',x-6.5,y,0,{rotate:r+'deg'}));
+    at('screen',null,null);
+    F.candles.forEach(([x,y],i)=>at('glow',x,y,0,{animationDuration:(1.6+i*.37)+'s',animationDelay:(-i*.5)+'s'}));
+    F.lamps.forEach(([x,y],i)=>at('glow lamp',x,y,0,{animationDuration:(2.4+i*.6)+'s'}));
+    at('glow big',F.chandelier[0],F.chandelier[1]);
+    F.sparks.forEach(([x,y],i)=>at('spark',x,y,10,{animationDelay:(-i*.7)+'s'}));
+  }
+  for(let i=0;i<22;i++){const x=10+Math.random()*80,y=30+Math.random()*60;
+    at('mote',x,y,20+Math.round(Math.random()*90),{'--dx':(Math.random()*60-30)+'px',animationDuration:(7+Math.random()*7)+'s',animationDelay:(-Math.random()*14)+'s'})}
+  stage.insertBefore(fx,stage.querySelector('.hot'));
+
+  // 菲比：平常坐著呼吸，進場先揮手；滑到哪一區就指向哪一區
+  const ph=el('div','phoebe');const pi=el('img');pi.src=ROOM.pose.wave;pi.alt='引導員菲比';ph.appendChild(pi);stage.appendChild(ph);
+  Object.values(ROOM.pose).forEach(s=>{const im=new Image();im.src=s});
+  let poseTimer=0;
+  const pose=(name,flip)=>{const src=ROOM.pose[name];if(pi.getAttribute('src')===src&&pi.classList.contains('flip')===!!flip)return;
+    pi.classList.add('swap');setTimeout(()=>{pi.src=src;pi.classList.toggle('flip',!!flip);pi.classList.remove('swap')},180)};
+  const idle=()=>{clearTimeout(poseTimer);poseTimer=setTimeout(()=>pose('sit'),400)};
+  setTimeout(()=>{if(pi.getAttribute('src')===ROOM.pose.wave)pose('sit')},2600);
+  stage.querySelectorAll('.hot').forEach(h=>{
+    const cx=parseFloat(h.style.left)+parseFloat(h.style.width)/2-50;
+    const on=()=>{clearTimeout(poseTimer);focusX=cx/50;Math.abs(cx)<12?pose('talk'):pose('point',cx<0)};
+    const off=()=>{focusX=null;idle()};
+    h.addEventListener('pointerenter',on);h.addEventListener('focus',on);
+    h.addEventListener('pointerleave',off);h.addEventListener('blur',off)});
   scene.appendChild(stage);main.appendChild(scene);
 
-  // 滑鼠移動時畫面微微跟著轉，增加立體感（減少動態設定時不動）
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&matchMedia('(hover: hover)').matches){
-    scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      stage.style.transform='scale(1.04) translate('+(-x*2.2).toFixed(2)+'%,'+(-y*1.6).toFixed(2)+'%)'});
-    scene.addEventListener('pointerleave',()=>{stage.style.transform='scale(1.04)'});
-  }
+  // 視角：滑鼠帶著轉；沒有滑鼠時慢慢自己晃。省電／減少動態／看不到畫面時停止
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const power=document.getElementById('power');power.hidden=false;
+  let saving=reduced,visible=true,frame=0,focusX=null,mx=null,my=0,cx=0,cy=0;
+  const apply=()=>{stage.style.transform='scale(1.09) rotateY('+(cx*6).toFixed(3)+'deg) rotateX('+(-cy*3.5).toFixed(3)+'deg)'};
+  const running=()=>!saving&&visible&&!document.hidden&&!wrap.classList.contains('open');
+  function tick(t){frame=0;if(!running())return;
+    const s=t/1000;let tx=Math.sin(s*.35)*.45,ty=Math.cos(s*.27)*.3;
+    if(mx!=null){tx=mx;ty=my}if(focusX!=null)tx=focusX*.8;
+    cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;apply();frame=requestAnimationFrame(tick)}
+  const wake=()=>{scene.classList.toggle('still',saving);
+    if(saving){cx=cy=0;apply()}if(!frame&&running())frame=requestAnimationFrame(tick)};
+  power.setAttribute('aria-pressed',saving);
+  power.onclick=()=>{saving=!saving;power.setAttribute('aria-pressed',saving);wake()};
+  scene.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=scene.getBoundingClientRect();
+    mx=((e.clientX-r.left)/r.width-.5)*2;my=((e.clientY-r.top)/r.height-.5)*2});
+  scene.addEventListener('pointerleave',()=>{mx=null});
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;wake()}).observe(scene);
+  document.addEventListener('visibilitychange',wake);
+  window.addEventListener('hashchange',()=>setTimeout(wake,0));
+  apply();wake();
 
   const talk=el('div','talk');const ti=el('img');ti.src=ROOM.talk;ti.alt='';talk.appendChild(ti);
   const bub=el('div','bubble');bub.appendChild(el('div','who','引導員 菲比'));
