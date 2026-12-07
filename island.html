@@ -51,6 +51,8 @@ h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0}
 .phoebe img{height:100%;width:auto;display:block;transform-origin:50% 100%;animation:breathe 1.8s ease-in-out infinite alternate;transition:opacity .18s}
 .phoebe img.flip{scale:-1 1}
 .phoebe img.swap{opacity:0}
+.phoebe.walking img{animation:hop .32s ease-in-out infinite alternate}
+@keyframes hop{from{translate:0 0}to{translate:0 -5%}}
 
 /* 菲比對話框（在場景下方） */
 .talk{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0}
@@ -113,6 +115,8 @@ li{margin:6px 0}
 .headcount{position:absolute;left:12px;bottom:12px;z-index:2;padding:4px 12px;border-radius:999px;background:rgba(255,251,240,.94);border:2px solid #c9a06c;font-size:clamp(12px,1.4vw,15px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .headcount small{font-weight:400;color:#6a5144}
 .headcount[hidden]{display:none}
+/* 手機畫面小，人數改放在教室下方一條，不壓到走到左邊的引導員 */
+@media (max-width:680px){.headcount{position:relative;left:auto;bottom:auto;display:block;border-radius:0;border:0;border-top:1px solid #e3cfb2;text-align:center;box-shadow:none}}
 </style>
 <script src="core/ws.js"></script>
 <script src="core/presence.js"></script>
@@ -194,8 +198,10 @@ function openZone(key){const z=ZONES.find(z=>z.key===key);if(!z)return;
   if(z.count())z.render(pbody);else pbody.appendChild(el('p','soon','這裡還在準備中，先到其他地方看看吧！'));
   wrap.classList.add('open');document.body.classList.add('locked');document.getElementById('close').focus()}
 function closePanel(){wrap.classList.remove('open');document.body.classList.remove('locked');
-  pbody.querySelectorAll('video').forEach(v=>v.pause());if(lastBtn)lastBtn.focus()}
-function goZone(key,btn){lastBtn=btn;openedHere=true;location.hash=id+'/'+key}
+  pbody.querySelectorAll('video').forEach(v=>v.pause());if(lastBtn)lastBtn.focus();if(homeHook)homeHook()}
+let walkHook=null,homeHook=null;
+function goZone(key,btn){const go=()=>{lastBtn=btn;openedHere=true;location.hash=id+'/'+key};
+  if(walkHook)walkHook(key,btn,go);else go()}
 function leaveZone(){if(openedHere){openedHere=false;history.back()}else{history.replaceState(null,'','#'+id);closePanel()}}
 document.getElementById('close').onclick=leaveZone;
 wrap.addEventListener('click',e=>{if(e.target===wrap)leaveZone()});
@@ -244,12 +250,28 @@ else{
   let poseTimer=0;
   const pose=(name,flip)=>{const src=G.pose[name];if(pi.getAttribute('src')===src&&pi.classList.contains('flip')===!!flip)return;
     pi.classList.add('swap');setTimeout(()=>{pi.src=src;pi.classList.toggle('flip',!!flip);pi.classList.remove('swap')},180)};
-  const idle=()=>{clearTimeout(poseTimer);poseTimer=setTimeout(()=>pose('sit'),400)};
+  let walking=false,walkTimer=0;
+  const idle=()=>{if(walking)return;clearTimeout(poseTimer);poseTimer=setTimeout(()=>pose('sit'),400)};
+  // 點了某一區：引導員先走到那一區下方，轉身講話，再打開內容；關掉後走回中間坐下
+  const guideX=()=>parseFloat(ph.style.left)||50;
+  const faceTo=x=>{const dx=x-guideX();return G.faces==='left'?dx>0:dx<0};
+  const walk=(x,done)=>{clearTimeout(walkTimer);clearTimeout(poseTimer);
+    const dx=Math.abs(x-guideX());if(dx<1){ph.style.left=x+'%';done();return}
+    const ms=Math.round(Math.min(1500,Math.max(800,dx*28)));walking=true;
+    pose('point',faceTo(x));ph.style.transition='left '+ms+'ms ease-in-out';ph.style.left=x+'%';ph.classList.add('walking');
+    walkTimer=setTimeout(()=>{ph.classList.remove('walking');done()},ms)};
+  const inView=()=>{const r=stage.getBoundingClientRect(),h=innerHeight;return Math.min(r.bottom,h)-Math.max(r.top,0)>r.height*.6};
+  walkHook=(key,btn,go)=>{const p=zpos[key];
+    if(!p||saving||!inView()){go();return}
+    const x=Math.min(86,Math.max(14,p[0]+p[2]/2));focusX=(x-50)/50;
+    walk(x,()=>{pose('talk');walkTimer=setTimeout(()=>{walking=false;go()},450)})};
+  homeHook=()=>{focusX=null;if(saving){clearTimeout(walkTimer);walking=false;ph.style.transition='none';ph.style.left='50%';pose('sit');return}
+    walk(50,()=>{walking=false;pose('sit')})};
   setTimeout(()=>{if(pi.getAttribute('src')===G.pose.wave)pose('sit')},2600);
   stage.querySelectorAll('.hot').forEach(h=>{
     const cx=parseFloat(h.style.left)+parseFloat(h.style.width)/2-50;
-    const on=()=>{clearTimeout(poseTimer);focusX=cx/50;Math.abs(cx)<12?pose('talk'):pose('point',G.faces==='left'?cx>0:cx<0)};
-    const off=()=>{focusX=null;idle()};
+    const on=()=>{if(walking)return;clearTimeout(poseTimer);focusX=cx/50;Math.abs(cx)<12?pose('talk'):pose('point',G.faces==='left'?cx>0:cx<0)};
+    const off=()=>{if(walking)return;focusX=null;idle()};
     h.addEventListener('pointerenter',on);h.addEventListener('focus',on);
     h.addEventListener('pointerleave',off);h.addEventListener('blur',off)});
   scene.appendChild(stage);main.appendChild(scene);
