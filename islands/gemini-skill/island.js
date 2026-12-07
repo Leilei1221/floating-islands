@@ -9,7 +9,7 @@ WS.island({
     {label: '影片一：把 Skill 裝進 Gemini', file: 'videos/影片一_把Skill裝進Gemini.mp4', note: '1 分 40 秒'}
   ],
   notes: [
-    '【個人化設定】Claude：左下角名字 → 設定 → 您的 Claude → 指示｜ChatGPT：頭像 → 設定 → 個人化 → 自訂指示｜Gemini：齒輪 → 個人化智慧服務 → 給 Gemini 的指令（要一條一條按新增）',
+    '【個人化設定】齒輪 → 個人化智慧服務 → 給 Gemini 的指令（要一條一條按新增）',
     '設定後要開新對話才會生效；指示裡不要放學生個資',
     '【Skill 安裝・Gemini】齒輪 → Gems → 新建 Gem → 貼上指令 → 儲存 → 回對話選該 Gem',
     '【注意】學校帳號（edu）與個人 Google 帳號的 Gemini 功能不同；部分進階功能需 Gemini Advanced（Google One AI Premium）',
