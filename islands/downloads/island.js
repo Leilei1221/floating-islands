@@ -9,5 +9,12 @@ WS.island({
     {label: 'activity-register-builder.zip（活動量化登記網頁建置助理）', file: 'files/activity-register-builder.zip'},
     {label: 'event-signup-builder.zip（活動報名與資料收集網頁建置助理）', file: 'files/event-signup-builder.zip'}
   ],
+  notes: [
+    '📌 好用 AI 工具推薦',
+    '【拾音 Shiyin】免費開源的會議錄音助手。錄音後自動產生逐字稿、辨識講者、整理摘要與待辦事項。本機處理不上傳，支援 Zoom／Meet／Teams。AI 摘要需自備 API（Claude 或 ChatGPT）。👉 https://shiyin.weibuilds.com',
+    '【Typeless】AI 語音輸入工具，講話就能打字。自動去除贅字、修正口誤、整理文句結構，支援 100+ 語言與即時翻譯。免費版每週有限字數，Pro 版年繳 $12/月。全平台可用（Mac／Win／Linux／iOS／Android）。👉 https://www.typeless.com',
+    '【Editkin】開源免費的本機影片剪輯器，搭配 AI 助手透過 MCP 傳送剪輯指令，可以先預覽再套用。瀏覽器與桌面版皆可使用，影片不用上傳雲端。👉 https://hao0321.com/works/editkin/',
+    '【Notion】免費的全方位工作空間，集文件、資料庫、Wiki、專案管理於一身。教育工作者用學校 email 可申請免費 Education Plus Plan。可連接 Claude 做 AI 問答與自動化。👉 https://www.notion.com'
+  ],
   guide: 'bilu'
 });
