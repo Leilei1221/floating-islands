@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>六家高中 AI 工作坊｜下午場：AI 三國鼎立 × 自己建 Skill</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+  :root {
+    --primary: #6b4c3b;
+    --primary-light: #f5ebe0;
+    --accent: #c06040;
+    --accent-light: #fce8db;
+    --teal: #5b8a72;
+    --teal-light: #dff0e7;
+    --lavender: #9b7ec8;
+    --lavender-light: #ede5f7;
+    --sky: #5b9ec4;
+    --sky-light: #ddeef8;
+    --rose: #d4788a;
+    --rose-light: #fbe4e9;
+    --amber: #b8860b;
+    --amber-light: #fdf3d7;
+    --text: #3d2e22;
+    --text-light: #7a6b5e;
+    --bg: #fefcf8;
+    --bg-alt: #faf5ee;
+    --bg-cream: #f9f3ea;
+    --border: #e8ddd0;
+    --border-dashed: #d4c4b0;
+    --success: #5b8a72;
+    --success-light: #dff0e7;
+    --radius: 16px;
+    --radius-lg: 24px;
+    --shadow-soft: 0 2px 16px rgba(107,76,59,0.08);
+    --shadow-card: 0 4px 24px rgba(107,76,59,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    padding: 0;
+    background-image:
+      radial-gradient(ellipse at 80% 50%, rgba(245,235,224,0.5) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 20%, rgba(252,232,219,0.3) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(237,229,247,0.3) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  /* ── 頂部導覽列 ── */
+  .topnav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(254,252,248,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px dashed var(--border-dashed);
+    padding: 10px 16px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+    justify-content: center;
+  }
+  .topnav a {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 24px;
+    background: var(--primary-light);
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+    border: 1.5px dashed transparent;
+  }
+  .topnav a:hover, .topnav a:focus {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(192,96,64,0.2);
+  }
+
+  /* ── Hero 主視覺 ── */
+  .hero {
+    position: relative;
+    background: linear-gradient(160deg, var(--bg-cream) 0%, var(--accent-light) 40%, var(--lavender-light) 100%);
+    padding: 0 24px 36px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(155,126,200,0.08);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: -40px;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: rgba(192,96,64,0.08);
+  }
+  .hero-illustration {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .hero-illustration img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .hero-illustration .img-placeholder {
+    width: 100%;
+    height: 220px;
+    background: linear-gradient(135deg, var(--accent-light), var(--lavender-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    border: 2px dashed var(--border-dashed);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    text-align: center;
+    padding: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+    font-weight: 900;
+    color: var(--primary);
+    margin: 20px 0 8px;
+    letter-spacing: 0.03em;
+    position: relative;
+  }
+  .hero .subtitle {
+    font-size: 1rem;
+    color: var(--text-light);
+    font-weight: 500;
+  }
+  .hero .meta {
+    margin-top: 16px;
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center;
+    font-size: 0.88rem;
+    position: relative;
+  }
+  .hero .meta span {
+    background: rgba(255,255,255,0.85);
+    padding: 6px 16px;
+    border-radius: 24px;
+    color: var(--text);
+    font-weight: 500;
+    border: 1.5px dashed var(--border-dashed);
+  }
+
+  /* ── 內容區 ── */
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px 16px 80px;
+  }
+
+  /* ── Section 插圖區 ── */
+  .section-illust {
+    width: 100%;
+    padding: 0;
+    margin: 0 0 16px 0;
+  }
+  .section-illust img {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    box-shadow: var(--shadow-soft);
+    height: auto;
+    display: block;
+    border-radius: var(--radius);
+  }
+  .section-illust .img-placeholder {
+    width: 100%;
+    height: 180px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: var(--text-light);
+    border: 2px dashed var(--border-dashed);
+    text-align: center;
+    padding: 16px;
+  }
+
+  /* ── 段落卡片 ── */
+  .section {
+    margin-bottom: 32px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(4px);
+    scroll-margin-top: 60px;
+    box-shadow: var(--shadow-soft);
+    transition: box-shadow 0.3s ease;
+  }
+  .section:hover {
+    box-shadow: var(--shadow-card);
+  }
+
+  /* color themes per section */
+  .section.theme-lavender { border-color: #c9b8e3; }
+  .section.theme-lavender .section-header { background: var(--lavender-light); }
+  .section.theme-lavender .section-num { background: var(--lavender); }
+  .section.theme-lavender .section-illust .img-placeholder { background: var(--lavender-light); }
+  .section.theme-lavender h3 { color: var(--lavender); border-bottom-color: var(--lavender-light); }
+
+  .section.theme-sky { border-color: #b5d5ea; }
+  .section.theme-sky .section-header { background: var(--sky-light); }
+  .section.theme-sky .section-num { background: var(--sky); }
+  .section.theme-sky .section-illust .img-placeholder { background: var(--sky-light); }
+  .section.theme-sky h3 { color: var(--sky); border-bottom-color: var(--sky-light); }
+
+  .section.theme-teal { border-color: #b0d4bf; }
+  .section.theme-teal .section-header { background: var(--teal-light); }
+  .section.theme-teal .section-num { background: var(--teal); }
+  .section.theme-teal .section-illust .img-placeholder { background: var(--teal-light); }
+  .section.theme-teal h3 { color: var(--teal); border-bottom-color: var(--teal-light); }
+
+  .section.theme-rose { border-color: #ecc5cd; }
+  .section.theme-rose .section-header { background: var(--rose-light); }
+  .section.theme-rose .section-num { background: var(--rose); }
+  .section.theme-rose .section-illust .img-placeholder { background: var(--rose-light); }
+  .section.theme-rose h3 { color: var(--rose); border-bottom-color: var(--rose-light); }
+
+  .section.theme-accent { border-color: #e6b8a2; }
+  .section.theme-accent .section-header { background: var(--accent-light); }
+  .section.theme-accent .section-num { background: var(--accent); }
+  .section.theme-accent .section-illust .img-placeholder { background: var(--accent-light); }
+  .section.theme-accent h3 { color: var(--accent); border-bottom-color: var(--accent-light); }
+
+  .section.theme-amber { border-color: #e6d4a0; }
+  .section.theme-amber .section-header { background: var(--amber-light); }
+  .section.theme-amber .section-num { background: var(--amber); }
+  .section.theme-amber .section-illust .img-placeholder { background: var(--amber-light); }
+  .section.theme-amber h3 { color: var(--amber); border-bottom-color: var(--amber-light); }
+
+  .section.theme-brown { border-color: var(--border); }
+  .section.theme-brown .section-header { background: var(--primary-light); }
+  .section.theme-brown .section-num { background: var(--primary); }
+  .section.theme-brown .section-illust .img-placeholder { background: var(--primary-light); }
+  .section.theme-brown h3 { color: var(--primary); border-bottom-color: var(--primary-light); }
+
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 20px;
+    background: var(--bg-alt);
+    border-bottom: 2px dashed var(--border-dashed);
+  }
+  .section-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .section-header h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-header .time-badge {
+    margin-left: auto;
+    padding: 4px 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.8);
+    color: var(--text-light);
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1.5px solid var(--border);
+  }
+  .section-body {
+    padding: 20px 24px;
+  }
+
+  /* ── 內容元素 ── */
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 24px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 2.5px solid var(--primary-light);
+  }
+  h3:first-child { margin-top: 0; }
+
+  p { margin-bottom: 12px; }
+
+  ul, ol {
+    margin: 8px 0 16px 20px;
+  }
+  li { margin-bottom: 6px; }
+
+  .tbd {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1.5px dashed var(--accent);
+  }
+  .tbd::before { content: '🛠️'; font-size: 0.8rem; }
+
+  .note-box {
+    background: var(--teal-light);
+    border-left: 5px solid var(--teal);
+    padding: 14px 18px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin: 14px 0;
+    font-size: 0.92rem;
+    box-shadow: 0 1px 4px rgba(91,138,114,0.1);
+  }
+  .warn-box {
+    background: var(--accent-light);
+    border-left: 5px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin: 14px 0;
+    font-size: 0.92rem;
+    box-shadow: 0 1px 4px rgba(192,96,64,0.1);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 14px 0;
+    font-size: 0.88rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+  }
+  tr:last-child td { border-bottom: none; }
+  th {
+    background: var(--bg-cream);
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  tr:nth-child(even) td {
+    background: rgba(245,235,224,0.25);
+  }
+
+  .keyword {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: var(--lavender-light);
+    color: var(--lavender);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* ── 三家卡片 ── */
+  .card-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .card {
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    background: rgba(255,255,255,0.7);
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+  }
+  .card h4 {
+    font-size: 0.95rem;
+    color: var(--primary);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .card p, .card ul {
+    font-size: 0.9rem;
+    margin-bottom: 0;
+  }
+
+  /* ── 步驟流程條 ── */
+  .step-flow {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center;
+    margin: 16px 0;
+    font-size: 0.9rem;
+  }
+  .step-flow .step {
+    padding: 8px 18px;
+    background: var(--primary-light);
+    border-radius: 24px;
+    color: var(--primary);
+    font-weight: 600;
+    border: 1.5px dashed var(--border-dashed);
+  }
+  .step-flow .arrow {
+    color: var(--accent);
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  /* ── 裝飾分隔線 ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 24px 0;
+    color: var(--border-dashed);
+    font-size: 1.2rem;
+    letter-spacing: 6px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    border-top: 2px dashed var(--border-dashed);
+  }
+
+  /* ── Footer ── */
+  .footer-note {
+    text-align: center;
+    padding: 24px 16px 32px;
+    color: var(--text-light);
+    font-size: 0.82rem;
+  }
+  .footer-note .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.9rem;
+  }
+
+  /* ── 響應式 ── */
+  @media (max-width: 600px) {
+    .topnav { gap: 4px; padding: 8px 10px; }
+    .topnav a { font-size: 0.78rem; padding: 4px 10px; }
+    .section-header { flex-wrap: wrap; }
+    .section-header .time-badge { margin-left: 52px; }
+    .section-body { padding: 16px; }
+    table { font-size: 0.82rem; }
+    th, td { padding: 8px 10px; }
+    .card-row { grid-template-columns: 1fr; }
+    .hero-illustration .img-placeholder { height: 160px; }
+    .section-illust .img-placeholder { height: 140px; }
+    .step-flow .step { padding: 6px 12px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 導覽列 -->
+<nav class="topnav">
+  <a href="#s1">① AI 三國鼎立</a>
+  <a href="#s2">② Skill 安裝實作</a>
+  <a href="#s3">③ 發想你的 Skill</a>
+  <a href="#s4">④ 反推法建 Skill</a>
+  <a href="#s5">⑤ 對話法建 Skill</a>
+  <a href="#s6">⑥ 實作與分享</a>
+</nav>
+
+<!-- Hero 主視覺 -->
+<header class="hero">
+  <div class="hero-illustration">
+    <!-- 插圖：A-Hero (afternoon-hero.jpg) -->
+    <img src="images/afternoon-hero.jpg" alt="蕾蕾老師與三家 AI 機器人夥伴、學員們一起拿著技能星" loading="lazy">
+  </div>
+  <h1>⚔️ AI 三國鼎立 × 自己建 Skill</h1>
+  <p class="subtitle">六家高中 AI 工作坊｜下午場</p>
+  <div class="meta">
+    <span>📅 2026/12/09（三）</span>
+    <span>🕐 13:00 – 15:30</span>
+    <span>👥 一般行政＋教師 約 20 人</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ── 第一段：AI 三國鼎立 ── -->
+  <section class="section theme-lavender" id="s1">
+    <div class="section-header">
+      <span class="section-num">1</span>
+      <h2>AI 三國鼎立：Claude / ChatGPT / Gemini</h2>
+      <span class="time-badge">約 20 min</span>
+    </div>
+    <div class="section-body">
+      <!-- 插圖：A1 (afternoon-s1-three-kingdoms.jpg) -->
+      <div class="section-illust">
+        <img src="images/afternoon-s1-three-kingdoms.jpg" alt="三家 AI 機器人夥伴站上頒獎台" loading="lazy">
+      </div>
+
+      <h3>為什麼叫「三國鼎立」？</h3>
+      <p>2026 年，三家主流 AI 都推出了「技能（Skill）」功能——同一份 Skill 指令檔，三家都能裝、都能用。選你習慣的那家就好。</p>
+
+      <h3>三家快速比較</h3>
+      <div class="card-row">
+        <div class="card">
+          <h4>🟤 Claude（Anthropic）</h4>
+          <ul>
+            <li>技能、連接器、專案</li>
+            <li>付費版有更多功能</li>
+            <li>擅長長文與精細指令</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>🟢 ChatGPT（OpenAI）</h4>
+          <ul>
+            <li>技能、外掛程式</li>
+            <li>網頁版與桌機版各裝一次</li>
+            <li>生態系最大</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>🔵 Gemini（Google）</h4>
+          <ul>
+            <li>技能、連接器</li>
+            <li>學校教育帳號可用</li>
+            <li>與 Google Workspace 深度整合</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>訂閱方案與費用</h3>
+      <table>
+        <tr><th>平台</th><th>免費版</th><th>入門付費</th><th>主力付費</th><th>高用量</th></tr>
+        <tr><td>Claude</td><td>NT$0</td><td>—</td><td>Pro：每月 20 美元（台灣以結帳畫面為準）</td><td>Max：每月 100 / 200 美元</td></tr>
+        <tr><td>ChatGPT</td><td>NT$0</td><td>Go：約 NT$270～290</td><td>Plus：約 NT$690</td><td>Pro：約 NT$3,300 起</td></tr>
+        <tr><td>Gemini</td><td>NT$0</td><td>Google AI Plus：NT$165（官網現價）</td><td>Google AI Pro：NT$650</td><td>Google AI Ultra：NT$3,300 / 6,500</td></tr>
+      </table>
+      <div class="note-box">
+        💰 價格查詢日期：2026/12/08，依各家官網與媒體整理，優惠與匯率會變動，<strong>以結帳畫面為準</strong>。<br>
+        🎓 Gemini 學校教育帳號就能安裝 Skill；ChatGPT 的技能需付費方案；Claude 的 Skill 需開啟「在雲端執行程式碼」。
+      </div>
+
+      <h3>模型能力比較</h3>
+      <table>
+        <tr><th>平台</th><th>模型等級（由輕到重）</th><th>怎麼選</th></tr>
+        <tr><td>Claude</td><td>Haiku（快速輕量）→ Sonnet（日常主力）→ Opus（高階）→ Fable（最高階）</td><td>一般行政工作用 Sonnet 就夠；複雜長文件再換高階</td></tr>
+        <tr><td>ChatGPT</td><td>Instant（快速日常）／Thinking（推理）／Pro（高階）</td><td>推理模型要自己在模型選單選</td></tr>
+        <tr><td>Gemini</td><td>Flash（速度優先）／Pro（能力優先）</td><td>日常用 Flash，需要深度推理再用 Pro</td></tr>
+      </table>
+      <div class="note-box">
+        🔄 模型名稱與版本更新很快，<strong>以各平台模型選單顯示的為準</strong>。對行政工作來說，「會不會用 Skill」比「哪個模型最新」更重要。
+      </div>
+
+      <div class="note-box">
+        💡 重點不是哪家最強，而是你用哪家最順手、學校帳號能用哪家。Gemini 的學校帳號免費就能裝 Skill！
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">🐱 · · ⚔️ · · 🐱</div>
+
+  <!-- ── 第二段：Skill 安裝實作 ── -->
+  <section class="section theme-sky" id="s2">
+    <div class="section-header">
+      <span class="section-num">2</span>
+      <h2>Skill 安裝與呼叫（三家實作）</h2>
+      <span class="time-badge">約 25 min</span>
+    </div>
+    <div class="section-body">
+      <!-- 插圖：A2 (afternoon-s2-skill-install.jpg) -->
+      <div class="section-illust">
+        <img src="images/afternoon-s2-skill-install.jpg" alt="蕾蕾把 Skill 安裝到三台裝置" loading="lazy">
+      </div>
+
+      <h3>什麼是 Skill？</h3>
+      <p>一份 SKILL.md 指令檔，教 AI「怎麼做某件事」。像是給 AI 一本 SOP 手冊。</p>
+
+      <h3>安裝方式對照表</h3>
+      <table>
+        <tr><th>步驟</th><th>Gemini</th><th>ChatGPT 網頁</th><th>ChatGPT 桌機</th><th>Claude</th></tr>
+        <tr>
+          <td>入口</td>
+          <td>自訂 → 技能</td>
+          <td>外掛程式 → 技能</td>
+          <td>外掛程式</td>
+          <td>外掛程式</td>
+        </tr>
+        <tr>
+          <td>上傳</td>
+          <td>建立 → 上傳 zip</td>
+          <td>新增 → 從電腦上傳</td>
+          <td>新增 → 建立外掛程式 → 附加 zip</td>
+          <td>新增 → 上傳外掛程式</td>
+        </tr>
+        <tr>
+          <td>呼叫</td>
+          <td>@ 或說關鍵字</td>
+          <td>「在對話中試用」或 @</td>
+          <td>@ 選外掛程式區</td>
+          <td>/ 選技能；或 ＋</td>
+        </tr>
+      </table>
+
+      <h3>課前影片參考</h3>
+      <table>
+        <tr><th>影片</th><th>內容</th><th>時長</th></tr>
+        <tr><td>影片一</td><td>把 Skill 裝進 Gemini</td><td>1:40</td></tr>
+        <tr><td>影片三</td><td>把 Skill 裝進 ChatGPT 網頁版</td><td>2:03</td></tr>
+        <tr><td>影片四</td><td>把 Skill 裝進 ChatGPT 桌機版</td><td>1:34</td></tr>
+        <tr><td>影片五</td><td>把 Skill 裝進 Claude 網頁版</td><td>1:54</td></tr>
+        <tr><td>影片九</td><td>在 Claude 呼叫與修改 Skill</td><td>2:55</td></tr>
+      </table>
+
+      <h3>動手練習：裝一支 Skill</h3>
+      <p>選一支示範 Skill（activity-register-builder 或 event-signup-builder），用你習慣的 AI 安裝、呼叫看看。</p>
+      <ol>
+        <li>從講師提供的連結，下載示範 Skill 的 zip 檔，存到電腦桌面。</li>
+        <li>照上方對照表，在你習慣的 AI 上安裝。</li>
+        <li>開一個新對話，用該平台的「呼叫」方式叫出這支 Skill。</li>
+        <li>照 Skill 的提問回答，看它最後產出什麼。</li>
+      </ol>
+      <div class="warn-box">
+        ⚠️ 安裝前先確認：<br>
+        ・<strong>Claude</strong>：設定 → 功能 →「在雲端執行程式碼」必須開啟，否則 Skill 無法使用。<br>
+        ・<strong>ChatGPT</strong>：技能需付費方案；網頁版與桌機版不共用，各裝一次。<br>
+        ・<strong>Gemini</strong>：學校教育帳號就能安裝。
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">🌿 · · 💡 · · 🌿</div>
+
+  <!-- ── 第三段：發想你的 Skill ── -->
+  <section class="section theme-teal" id="s3">
+    <div class="section-header">
+      <span class="section-num">3</span>
+      <h2>從工作流程發想你的 Skill</h2>
+      <span class="time-badge">約 25 min</span>
+    </div>
+    <div class="section-body">
+      <!-- 插圖：A3 (afternoon-s3-brainstorm.jpg) -->
+      <div class="section-illust">
+        <img src="images/afternoon-s3-brainstorm.jpg" alt="蕾蕾和夥伴腦力激盪" loading="lazy">
+      </div>
+
+      <h3>想一想：你最苦惱的工作流</h3>
+      <p>高優／前導工作中，哪些環節最瑣碎、最 SOP、最讓你頭痛？那就是 Skill 可以幫你的地方。</p>
+
+      <h3>行政人員可以做的 Skill</h3>
+      <div class="card-row">
+        <div class="card">
+          <h4>📄 公文 / 簽呈</h4>
+          <p>活動簽呈、活動說明自動生成</p>
+        </div>
+        <div class="card">
+          <h4>📋 報名表</h4>
+          <p>活動報名＋確認信＋行前通知</p>
+        </div>
+        <div class="card">
+          <h4>📊 量化登記</h4>
+          <p>活動人次、節數自動統計網頁</p>
+        </div>
+      </div>
+
+      <h3>老師可以做的 Skill</h3>
+      <div class="card-row">
+        <div class="card">
+          <h4>✏️ 批改作業</h4>
+          <p>英文作文批改、數學解題批改</p>
+        </div>
+        <div class="card">
+          <h4>📚 做教材</h4>
+          <p>課程簡報、互動學習網頁</p>
+        </div>
+        <div class="card">
+          <h4>📝 出考題</h4>
+          <p>依課綱出題、題組設計</p>
+        </div>
+      </div>
+
+      <h3>發想練習</h3>
+      <div class="warn-box">
+        🧠 拿出便條紙，寫下你想讓 AI 幫你做的一件事。想想：<br>
+        ① 這件事的 SOP 步驟是什麼？<br>
+        ② 需要什麼輸入？會產出什麼？<br>
+        ③ 有哪些規則一定不能弄錯？
+      </div>
+      <table>
+        <tr><th>我的發想學習單</th><th>我的答案</th></tr>
+        <tr><td>① 我想讓 AI 幫我做的一件事</td><td>&nbsp;</td></tr>
+        <tr><td>② 目前的做法（SOP 步驟 1、2、3…）</td><td>&nbsp;</td></tr>
+        <tr><td>③ 需要放進去的資料／最後要產出的成品</td><td>&nbsp;</td></tr>
+        <tr><td>④ 一定不能弄錯的規則</td><td>&nbsp;</td></tr>
+        <tr><td>⑤ 我打算用哪一家 AI</td><td>&nbsp;</td></tr>
+      </table>
+      <div class="note-box">
+        💡 挑「每年都會做、步驟固定」的事最容易成功。練習時請用假資料，不要放真實個資。
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">🔧 · · ✨ · · 🔧</div>
+
+  <!-- ── 第四段：反推法建 Skill ── -->
+  <section class="section theme-accent" id="s4">
+    <div class="section-header">
+      <span class="section-num">4</span>
+      <h2>反推法建 Skill</h2>
+      <span class="time-badge">約 25 min</span>
+    </div>
+    <div class="section-body">
+      <!-- 插圖：A4 (afternoon-s4-reverse-method.jpg) -->
+      <div class="section-illust">
+        <img src="images/afternoon-s4-reverse-method.jpg" alt="成品到 SKILL.md 的反推流程" loading="lazy">
+      </div>
+
+      <h3>什麼是反推法？</h3>
+      <p>你已經有一個「成品」（現有的文件、表格、流程），把它餵給 AI，讓 AI 反推出能重現這個成品的 Skill。</p>
+
+      <div class="step-flow">
+        <span class="step">📄 你的成品</span>
+        <span class="arrow">→</span>
+        <span class="step">🤖 餵給 AI</span>
+        <span class="arrow">→</span>
+        <span class="step">📝 AI 反推 SKILL.md</span>
+        <span class="arrow">→</span>
+        <span class="step">⬇️ 安裝、測試</span>
+        <span class="arrow">→</span>
+        <span class="step">🔧 微調修改</span>
+      </div>
+
+      <h3>適用情境</h3>
+      <ul>
+        <li>你有一份做得很好的公文範本 → 反推成「自動生成公文 Skill」</li>
+        <li>你有一份行之有年的 Excel 經費表 → 反推成「經費審查 Skill」</li>
+        <li>你有一個很完整的報名流程 → 反推成「報名表建置 Skill」</li>
+      </ul>
+
+      <h3>操作步驟</h3>
+      <ol>
+        <li>挑一份你做得滿意的成品（公文、表格、通知信都可以），先把真實姓名、帳號等個資改成假資料。</li>
+        <li>開新對話，把成品上傳給 AI。</li>
+        <li>貼上示範提示詞：<br>
+          <em>「請分析這份成品的結構、格式與用字規則，反推寫成一份 SKILL.md，內容包含：Skill 的名稱與用途、什麼時候使用、操作步驟、必須遵守的規則。資料不足的地方請列成問題問我，不要自己編。」</em></li>
+        <li>檢查 AI 寫出的 SKILL.md：步驟有沒有漏？規則有沒有寫錯？</li>
+        <li>請 AI 把 SKILL.md 存成可下載的檔案，依第二段的方式安裝。</li>
+        <li>開新對話，用另一份資料測試；不滿意就回到第 4 步修改。</li>
+      </ol>
+
+      <h3>注意事項</h3>
+      <div class="warn-box">
+        ⚠️ 反推出來的 Skill 一定要自己測試、微調。AI 反推的不一定完全正確，特別是涉及法規、金額的部分。
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">💬 · · 📝 · · 💬</div>
+
+  <!-- ── 第五段：對話法建 Skill ── -->
+  <section class="section theme-rose" id="s5">
+    <div class="section-header">
+      <span class="section-num">5</span>
+      <h2>對話法建 Skill</h2>
+      <span class="time-badge">約 25 min</span>
+    </div>
+    <div class="section-body">
+      <!-- 插圖：A5 (afternoon-s5-dialogue-method.jpg) -->
+      <div class="section-illust">
+        <img src="images/afternoon-s5-dialogue-method.jpg" alt="蕾蕾和 AI 對話寫 Skill" loading="lazy">
+      </div>
+
+      <h3>什麼是對話法？</h3>
+      <p>你沒有現成的成品，但你知道自己想做什麼。用對話一步一步告訴 AI，讓它幫你從零寫出 Skill。</p>
+
+      <div class="step-flow">
+        <span class="step">💬 描述需求</span>
+        <span class="arrow">→</span>
+        <span class="step">🤖 AI 寫初版</span>
+        <span class="arrow">→</span>
+        <span class="step">👀 你看、你改</span>
+        <span class="arrow">→</span>
+        <span class="step">🔄 AI 修訂</span>
+        <span class="arrow">→</span>
+        <span class="step">✅ 安裝測試</span>
+      </div>
+
+      <h3>適用情境</h3>
+      <ul>
+        <li>你想做一個全新的流程自動化</li>
+        <li>你有想法但沒有現成範本</li>
+        <li>你想把腦中的 SOP 變成 AI 能執行的指令</li>
+      </ul>
+
+      <h3>對話技巧</h3>
+      <ul>
+        <li>先說「<strong>角色</strong>」：這支 Skill 要扮演什麼角色？</li>
+        <li>再說「<strong>步驟</strong>」：它要按什麼順序做事？</li>
+        <li>最後說「<strong>規則</strong>」：有哪些一定不能弄錯的鐵則？</li>
+      </ul>
+
+      <h3>操作步驟</h3>
+      <ol>
+        <li>先用一句話說明這支 Skill 要做什麼。</li>
+        <li>再依「角色 → 步驟 → 規則」逐項告訴 AI。</li>
+        <li>貼上示範提示詞：<br>
+          <em>「我想做一支 Skill，幫我 ○○○。請先問我需要補充的問題，問完再寫成 SKILL.md。」</em></li>
+        <li>回答 AI 的問題，看它寫出的初版。</li>
+        <li>逐項修改，例如：「第 3 步改成……」「再加一條規則：……」。</li>
+        <li>存檔、安裝，用假資料測試一次。</li>
+      </ol>
+
+      <h3>Claude 的「使用 Claude 編輯」功能</h3>
+      <p>在 Claude 桌面版，技能列的「⋯」→「使用 Claude 編輯」，可以讓 Claude 幫你修改已有的 Skill。</p>
+      <p>請參考影片九（2 分 55 秒）。</p>
+    </div>
+  </section>
+
+  <div class="divider">🚀 · · 🎉 · · 🚀</div>
+
+  <!-- ── 第六段：實作與分享 ── -->
+  <section class="section theme-amber" id="s6">
+    <div class="section-header">
+      <span class="section-num">6</span>
+      <h2>實作時間 & 成果分享</h2>
+      <span class="time-badge">約 30 min</span>
+    </div>
+    <div class="section-body">
+      <!-- 插圖：A6 (afternoon-s6-hands-on.jpg) -->
+      <div class="section-illust">
+        <img src="images/afternoon-s6-sharing.jpg" alt="學員們舉起自己做的 Skill 一起慶祝" loading="lazy">
+      </div>
+
+      <h3>動手做！</h3>
+      <p>選擇「反推法」或「對話法」，用你剛才發想的題目，動手建一支屬於你的 Skill。</p>
+      <div class="note-box">
+        💡 不限 AI 平台——用你最順手的那家。學校 Gemini 教育帳號也能裝 Skill！
+      </div>
+
+      <h3>實作檢查清單</h3>
+      <ul>
+        <li>☐ 你的 Skill 有明確的角色描述嗎？</li>
+        <li>☐ 步驟順序合理嗎？</li>
+        <li>☐ 有寫出「不能弄錯的鐵則」嗎？</li>
+        <li>☐ 測試過一次了嗎？結果如何？</li>
+      </ul>
+
+      <h3>成果分享</h3>
+      <ul>
+        <li>自願分享，每人 1～2 分鐘：這支 Skill 要幫你做什麼？你覺得最有用的一條規則是什麼？</li>
+        <li>沒做完也沒關係，分享「你卡在哪裡」同樣有價值。</li>
+        <li>分享時只用假資料畫面，不要秀出真實個資。</li>
+      </ul>
+
+      <h3>Skill 資安提醒</h3>
+      <div class="warn-box">
+        🔒 拿到別人給的 Skill 檔或 GitHub 網址時，建議先請 AI 檢查這支 Skill 在做什麼、安不安全、值不值得裝，確認後再安裝。
+      </div>
+
+      <h3>帶回去的東西</h3>
+      <ul>
+        <li>今天安裝的示範 Skill（activity-register-builder、event-signup-builder）</li>
+        <li>你自己建的 Skill 初版</li>
+        <li>Skill 是工具，Skill 建出來的也是工具——交接時把 Skill 交給下一任，每年快速重建</li>
+      </ul>
+
+      <h3>下午場結語</h3>
+      <p>今天你學到的不是某一個 AI，而是一個方法：<strong>把自己的工作流程寫成 SOP，AI 就能照著做</strong>。Skill 是工具，建出來的也是工具——今年做不到 100%，明年再推進 10%。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer-note">
+  <img src="images/divider-cats.jpg" alt="" style="width:100%;max-width:560px;display:block;margin:0 auto 8px;mix-blend-mode:multiply;" loading="lazy">
+  <div class="brand">💧 AI 點滴室</div>
+  <p style="margin-top: 6px;">蕾蕾老師｜六家高中 AI 工作坊 2026/12/09 下午場講義</p>
+</footer>
+
+</body>
+</html>
