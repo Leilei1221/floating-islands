@@ -5,8 +5,8 @@ WS.island({
   info: '全天會用到的檔案都在這裡。',
   task: '待補',
   handouts: [
-    {label: '上午場講義：高優行政 AI 實戰（網頁）', file: 'files/liujia-morning.html'},
-    {label: '下午場講義：AI 三國鼎立 × 自己建 Skill（網頁）', file: 'files/liujia-afternoon.html'},
+    {label: '上午場講義：高優行政 AI 實戰（網頁）', file: 'files/liujia-morning.html', tv: true},
+    {label: '下午場講義：AI 三國鼎立 × 自己建 Skill（網頁）', file: 'files/liujia-afternoon.html', tv: true},
     {label: '工作坊 Skill 清單與簡介（Word）', file: 'files/工作坊Skill清單與簡介.docx'},
     {label: '115高中優質化經費表母版（Excel）', file: 'files/115高中優質化經費表母版.xlsx'},
     {label: '115高中優質化經費表空白匯整版（Excel）', file: 'files/115高中優質化經費表空白匯整版.xlsx'}

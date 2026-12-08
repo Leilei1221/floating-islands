@@ -14,6 +14,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 @media(max-width:599px){#card{max-height:62%}}
 .fi-who{display:inline-flex;align-items:flex-end;gap:1px;margin-left:6px;padding:0 6px;border-radius:999px;background:#fff1d8;border:1px solid #d9bc98;font-size:12px;font-weight:700;line-height:1.6;vertical-align:middle}.fi-who .fi-fig{width:9px}.fi-who .fi-fig b{display:none}.fi-who[hidden]{display:none}.fi-fig svg{display:block;width:100%;height:auto}.fi-total{margin:2px 0 0;font-size:14px;font-weight:700;color:#6a4b8a}.fi-total[hidden]{display:none}.fi-card{margin:8px 0 0;padding:4px 10px;border-radius:999px;background:#fff1d8;border:1px solid #d9bc98;font-size:14px;font-weight:700;display:inline-block}
 [hidden]{display:none!important}
+#card .wlist{margin:4px 0 0;padding-left:18px;font-size:15px}#card .wlist li{margin:3px 0}
 </style>
 <script src="core/ws.js"></script>
 <script src="core/presence.js"></script>
@@ -210,6 +211,7 @@ function selectIsland(island, source) {
   for (const item of ISL) item.button.setAttribute('aria-expanded', String(item === island));
   document.querySelector('#island-title').textContent = island.name;
   renderCard(island);
+  card.dataset.mode = '';
   card.hidden = false;
   scene.classList.add('focused');
   engine?.focus(island);
@@ -221,9 +223,28 @@ function reset(restoreFocus) {
   for (const island of ISL) island.button.setAttribute('aria-expanded','false');
   engine?.reset();
   if (restoreFocus) focusSource?.focus();
+  showWelcome();
 }
-home.addEventListener('click', () => reset(false));
-close.addEventListener('click', () => reset(true));
+/* 歡迎卡：場次通行證有寫 welcome 才顯示（沒寫的場次完全不變） */
+function showWelcome() {
+  const w = WS.event && WS.event.welcome;
+  if (!w || welcomeClosed) return;
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  document.querySelector('#island-title').textContent = w.title || '歡迎登島';
+  const box = document.querySelector('#island-details'); box.replaceChildren();
+  if (w.lead) box.appendChild(mk('p','itask',w.lead));
+  for (const sec of (w.sections || [])) {
+    box.appendChild(mk('h3',null,sec.title));
+    const u = mk('ul','wlist'); for (const t of sec.items) u.appendChild(mk('li',null,t)); box.appendChild(u);
+  }
+  card.dataset.mode = 'welcome'; card.hidden = false;
+}
+let welcomeClosed = false;
+home.addEventListener('click', () => { welcomeClosed = false; reset(false); });
+close.addEventListener('click', () => {
+  if (card.dataset.mode === 'welcome') { welcomeClosed = true; card.hidden = true; return; }
+  reset(true);
+});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && selected) reset(true);
 });
@@ -888,7 +909,7 @@ async function start3d(canvas, context, options) {
   { const h = location.hash.slice(1), t = ISL.find(i => i.id === h); if (engine && t) selectIsland(t, t.button); }
 }
 flatFrame();
-{ const h = location.hash.slice(1); const target = ISL.find(i => i.id === h); if (target) selectIsland(target, target.button); }
+{ const h = location.hash.slice(1); const target = ISL.find(i => i.id === h); if (target) selectIsland(target, target.button); else showWelcome(); }
 if (window.THREE || new URLSearchParams(location.search).has('flat')) {
   boot();
 } else {

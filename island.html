@@ -165,7 +165,8 @@ const base=d?(d.base||''):'', href=p=>encodeURI(base+p);
 document.getElementById('back').href='index-3d.html?event='+encodeURIComponent(WS.eventId())+(d&&!d.missing?'#'+id:'');
 
 const pg=(d&&d.page)||{};
-const files=d?[...(d.handouts||[]).filter(h=>h.file).map(h=>({label:h.label,file:h.file,dl:false})),...(d.practice||[]).map(p=>({label:p.label,file:p.file,dl:true}))]:[];
+const files=d?[...(d.handouts||[]).filter(h=>h.file&&!h.tv).map(h=>({label:h.label,file:h.file,dl:false})),...(d.practice||[]).map(p=>({label:p.label,file:p.file,dl:true}))]:[];
+const tvPages=d?(d.handouts||[]).filter(h=>h.file&&h.tv):[];
 const ZONES=[
   {key:'library',icon:'📚',name:'圖書館',hint:'講義與下載檔',unit:'份教材',
    count:()=>files.length+(pg.images||[]).length+((d&&d.pages)||[]).length,
@@ -174,9 +175,13 @@ const ZONES=[
      if(files.length){b.appendChild(el('h3',null,'下載檔'));files.forEach(f=>{const a=el('a','btn',(f.dl?'⬇ ':'📄 ')+f.label);a.href=href(f.file);if(f.dl)a.setAttribute('download','');else{a.target='_blank';a.rel='noopener'}b.appendChild(a)})}
      if((pg.images||[]).length){b.appendChild(el('h3',null,'講義'));const g=el('div','grid');pg.images.forEach(im=>{const f=el('figure');const i=el('img');i.src=href(im.file);i.alt=im.caption;i.loading='lazy';f.appendChild(i);f.appendChild(el('figcaption',null,im.caption));g.appendChild(f)});b.appendChild(g)}
    }},
-  {key:'tv',icon:'📺',name:'電視牆',hint:'教學影片',unit:'支影片',
-   count:()=>(d.videos||[]).length,
-   render(b){const g=el('div','grid');(d.videos||[]).forEach(v=>{const f=el('figure');
+  {key:'tv',icon:'📺',name:'電視牆',hint:(tvPages.length?'講義網頁與教學影片':'教學影片'),unit:(tvPages.length?'項內容':'支影片'),
+   count:()=>(d.videos||[]).length+tvPages.length,
+   render(b){
+     if(tvPages.length){b.appendChild(el('h3',null,'講義（點開另開分頁）'));tvPages.forEach(h=>{const a=el('a','btn','📄 '+h.label);a.href=href(h.file);a.target='_blank';a.rel='noopener';b.appendChild(a)})}
+     if(!(d.videos||[]).length)return;
+     if(tvPages.length)b.appendChild(el('h3',null,'教學影片'));
+     const g=el('div','grid');(d.videos||[]).forEach(v=>{const f=el('figure');
      if(v.file){const vid=el('video');vid.controls=true;vid.preload='metadata';vid.src=href(v.file);f.appendChild(vid)}
      else if(v.url){const a=el('a','btn','在新分頁開啟影片 ↗');a.href=v.url;a.target='_blank';a.rel='noopener';f.appendChild(a)}
      const c=el('figcaption',null,v.label);if(v.note)c.appendChild(el('small',null,v.note));f.appendChild(c);g.appendChild(f)});b.appendChild(g)}},
