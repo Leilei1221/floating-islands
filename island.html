@@ -189,9 +189,16 @@ const ZONES=[
        const c=el('button','btn','複製');c.type='button';c.onclick=()=>copy(p.text,c);box.appendChild(c);b.appendChild(box)})}
    }}
 ];
-/* 筆記文字裡的網址變成可點的連結（另開分頁）；其餘文字照舊當純文字 */
-function linkLi(t){const li=el('li');let last=0;const re=/https?:\/\/[^\s，。、；！？（）()「」<>]+/g;let m;
-  while((m=re.exec(t))){const url=m[0].replace(/[.,;:!?'"]+$/,'');
+/* 筆記文字裡的網址變成可點的連結（另開分頁）；「島名」（本場有開的別座島）變成走過去的連結；其餘文字照舊當純文字 */
+const ISLE_BY_NAME={};Object.entries(window.ISLAND_DATA||{}).forEach(([slot,v])=>{if(v&&v.name&&!v.missing&&!v.closed&&slot!==id)ISLE_BY_NAME[v.name]=slot});
+function linkLi(t){const li=el('li');let last=0;const re=/https?:\/\/[^\s，。、；！？（）()「」<>]+|「([^」]{1,20})」/g;let m;
+  while((m=re.exec(t))){
+    if(m[1]!==undefined){const slot=ISLE_BY_NAME[m[1]];if(!slot)continue;
+      li.appendChild(document.createTextNode(t.slice(last,m.index)+'「'));
+      const url='island.html?event='+encodeURIComponent(WS.eventId())+'#'+slot;
+      const a=el('a','url',m[1]);a.href=url;a.onclick=e=>{e.preventDefault();location.href=url;location.reload()};
+      li.appendChild(a);li.appendChild(document.createTextNode('」'));last=m.index+m[0].length;continue}
+    const url=m[0].replace(/[.,;:!?'"]+$/,'');
     li.appendChild(document.createTextNode(t.slice(last,m.index)));
     const a=el('a','url',url);a.href=url;a.target='_blank';a.rel='noopener';li.appendChild(a);last=m.index+url.length}
   li.appendChild(document.createTextNode(t.slice(last)));return li}
