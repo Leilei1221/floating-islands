@@ -86,6 +86,7 @@ figcaption{margin-top:8px;font-weight:600}
 figcaption small{display:block;font-weight:400;color:#6a5144}
 ul{padding-left:1.2em;margin:0}
 li{margin:6px 0}
+li a.url{color:#6b4c95;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .prompt{background:#fff;border:1px solid #d9bc98;border-radius:10px;padding:12px 14px;margin:10px 0}
 .prompt pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}
 .soon{color:#6a5144}
@@ -182,12 +183,18 @@ const ZONES=[
   {key:'notes',icon:'📝',name:'筆記區',hint:'重點、小撇步、提示詞',unit:'則筆記',
    count:()=>(pg.points||[]).length+(d.notes||[]).length+(d.prompts||[]).length,
    render(b){
-     if((pg.points||[]).length){b.appendChild(el('h3',null,'重點'));const u=el('ul');pg.points.forEach(p=>u.appendChild(el('li',null,p)));b.appendChild(u)}
-     if((d.notes||[]).length){b.appendChild(el('h3',null,'小撇步'));const u=el('ul');d.notes.forEach(p=>u.appendChild(el('li',null,p)));b.appendChild(u)}
+     if((pg.points||[]).length){b.appendChild(el('h3',null,'重點'));const u=el('ul');pg.points.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
+     if((d.notes||[]).length){b.appendChild(el('h3',null,'小撇步'));const u=el('ul');d.notes.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
      if((d.prompts||[]).length){b.appendChild(el('h3',null,'提示詞'));d.prompts.forEach(p=>{const box=el('div','prompt');box.appendChild(el('strong',null,p.label||'提示詞'));box.appendChild(el('pre',null,p.text));
        const c=el('button','btn','複製');c.type='button';c.onclick=()=>copy(p.text,c);box.appendChild(c);b.appendChild(box)})}
    }}
 ];
+/* 筆記文字裡的網址變成可點的連結（另開分頁）；其餘文字照舊當純文字 */
+function linkLi(t){const li=el('li');let last=0;const re=/https?:\/\/[^\s，。、；！？（）()「」<>]+/g;let m;
+  while((m=re.exec(t))){const url=m[0].replace(/[.,;:!?'"]+$/,'');
+    li.appendChild(document.createTextNode(t.slice(last,m.index)));
+    const a=el('a','url',url);a.href=url;a.target='_blank';a.rel='noopener';li.appendChild(a);last=m.index+url.length}
+  li.appendChild(document.createTextNode(t.slice(last)));return li}
 function copy(t,btn){const done=()=>{btn.textContent='已複製 ✓';setTimeout(()=>btn.textContent='複製',1500)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fallback(t,done));else fallback(t,done)}
 function fallback(t,done){const ta=el('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}
