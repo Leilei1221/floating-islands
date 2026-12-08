@@ -196,7 +196,7 @@ function linkLi(t){const li=el('li');let last=0;const re=/https?:\/\/[^\s，。�
     if(m[1]!==undefined){const slot=ISLE_BY_NAME[m[1]];if(!slot)continue;
       li.appendChild(document.createTextNode(t.slice(last,m.index)+'「'));
       const url='island.html?event='+encodeURIComponent(WS.eventId())+'#'+slot;
-      const a=el('a','url',m[1]);a.href=url;a.onclick=e=>{e.preventDefault();location.href=url;location.reload()};
+      const a=el('a','url',m[1]);a.href=url;a.onclick=e=>{const u=new URL(url,location.href);if(u.pathname===location.pathname&&u.search===location.search){e.preventDefault();location.hash=u.hash;location.reload()}};
       li.appendChild(a);li.appendChild(document.createTextNode('」'));last=m.index+m[0].length;continue}
     const url=m[0].replace(/[.,;:!?'"]+$/,'');
     li.appendChild(document.createTextNode(t.slice(last,m.index)));
