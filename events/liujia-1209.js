@@ -6,7 +6,7 @@ WS.setEvent({
   sub: '六家高中竹韻樓 2F 會議室｜12/9（三）09:30–15:30',
   slots: {
     treasury: 'downloads', workshop: 'claude-intro', crystal: 'gemini-skill',
-    factory: 'gas-deploy', portal: 'notion-qa', farm: 'excel-budget'
+    factory: 'gas-deploy', portal: 'connectors', farm: 'excel-budget'
   },
   overrides: {
     workshop: {slot: '上午一',
