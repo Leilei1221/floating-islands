@@ -167,8 +167,9 @@ const pg=(d&&d.page)||{};
 const files=d?[...(d.handouts||[]).filter(h=>h.file).map(h=>({label:h.label,file:h.file,dl:false})),...(d.practice||[]).map(p=>({label:p.label,file:p.file,dl:true}))]:[];
 const ZONES=[
   {key:'library',icon:'📚',name:'圖書館',hint:'講義與下載檔',unit:'份教材',
-   count:()=>files.length+(pg.images||[]).length,
+   count:()=>files.length+(pg.images||[]).length+((d&&d.pages)||[]).length,
    render(b){
+     ((d&&d.pages)||[]).forEach(p=>{b.appendChild(el('h3',null,p.title||'講義'));if((p.points||[]).length){const u=el('ul');p.points.forEach(t=>u.appendChild(el('li',null,t)));b.appendChild(u)}});
      if(files.length){b.appendChild(el('h3',null,'下載檔'));files.forEach(f=>{const a=el('a','btn',(f.dl?'⬇ ':'📄 ')+f.label);a.href=href(f.file);if(f.dl)a.setAttribute('download','');else{a.target='_blank';a.rel='noopener'}b.appendChild(a)})}
      if((pg.images||[]).length){b.appendChild(el('h3',null,'講義'));const g=el('div','grid');pg.images.forEach(im=>{const f=el('figure');const i=el('img');i.src=href(im.file);i.alt=im.caption;i.loading='lazy';f.appendChild(i);f.appendChild(el('figcaption',null,im.caption));g.appendChild(f)});b.appendChild(g)}
    }},

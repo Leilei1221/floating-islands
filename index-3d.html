@@ -159,7 +159,7 @@ function renderCard(island) {
   else box.appendChild(el('p','itask', island.closed ? '這座島本場沒有安排課程。' : (d.info || '')));
   const page = 'island.html?event=' + encodeURIComponent(WS.eventId()) + '#' + island.id;
   const pg = d.page || {};
-  const has = [d.handouts, d.videos, d.practice, pg.images, pg.points, d.notes, d.prompts].some(a => a && a.length);
+  const has = [d.handouts, d.videos, d.practice, d.pages, pg.images, pg.points, d.notes, d.prompts].some(a => a && a.length);
   if (d.submit) { box.appendChild(el('h3',null,'繳交方式')); box.appendChild(el('p','itask',d.submit)); }
   if (has && !island.closed && !d.missing) { const a = el('a','mat open','走進教室 →'); a.href = page; box.appendChild(a); }
 }

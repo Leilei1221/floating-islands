@@ -4,10 +4,16 @@ WS.island({
   name: '寶庫島', sub: '檔案庫',
   info: '全天會用到的檔案都在這裡。',
   task: '待補',
-  handouts: [{label: '工作坊 Skill 清單與簡介（Word）', file: 'files/工作坊Skill清單與簡介.docx'}],
+  handouts: [
+    {label: '工作坊 Skill 清單與簡介（Word）', file: 'files/工作坊Skill清單與簡介.docx'},
+    {label: '115高中優質化經費表母版（Excel）', file: 'files/115高中優質化經費表母版.xlsx'},
+    {label: '115高中優質化經費表空白匯整版（Excel）', file: 'files/115高中優質化經費表空白匯整版.xlsx'}
+  ],
   practice: [
     {label: 'activity-register-builder.zip（活動量化登記網頁建置助理）', file: 'files/activity-register-builder.zip'},
-    {label: 'event-signup-builder.zip（活動報名與資料收集網頁建置助理）', file: 'files/event-signup-builder.zip'}
+    {label: 'event-signup-builder.zip（活動報名與資料收集網頁建置助理）', file: 'files/event-signup-builder.zip'},
+    {label: 'budget-assembler（經費表自動組裝助理）', file: 'files/budget-assembler_SKILL.md'},
+    {label: 'budget-auditor（經費表健檢助理）', file: 'files/budget-auditor_SKILL.md'}
   ],
   notes: [
     '📌 好用 AI 工具推薦',
