@@ -27,6 +27,15 @@ WS.setEvent({
   overrides: {
     workshop: {slot: '上午一',
       task: '看範本 Skill 跑一次，再挑一項自己的高優工作，用反推法或對話法建立自己的 Skill；範本 Skill 帶回校改成自己學校版。'},
-    portal: {slot: '上午二'}
+    portal: {slot: '上午二'},
+    /* 寶庫島練習區：六家場多一個公文 Skill（覆寫會整份換掉，所以原本 5 項也要列；改 islands/downloads/island.js 的 practice 時這裡要同步） */
+    treasury: {practice: [
+      {label: '練習用經費表-假資料（Excel，budget-auditor 練習用）', file: 'files/練習用經費表-假資料.xlsx'},
+      {label: 'activity-register-builder.zip（活動量化登記網頁建置助理）', file: 'files/activity-register-builder.zip'},
+      {label: 'event-signup-builder.zip（活動報名與資料收集網頁建置助理）', file: 'files/event-signup-builder.zip'},
+      {label: 'budget-assembler（經費表自動組裝助理）', file: 'files/budget-assembler_SKILL.md'},
+      {label: 'budget-auditor（經費表健檢助理）', file: 'files/budget-auditor_SKILL.md'},
+      {label: 'official-doc-writer.skill（公文自動生成助理：簽呈、活動說明、函覆）', file: 'files/official-doc-writer.skill'}
+    ]}
   }
 });
