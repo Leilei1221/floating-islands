@@ -9,6 +9,20 @@ WS.setEvent({
     treasury: 'downloads', workshop: 'claude-intro', forest: 'chatgpt-skill', crystal: 'gemini-skill',
     factory: 'gas-deploy', portal: 'connectors', farm: 'excel-budget', observatory: 'budget-tracking'
   },
+  welcome: {
+    title: '歡迎登島',
+    lead: '歡迎來到行政數位轉化工作坊。從點名、座位表、簽到等日常工作出發，認識 AI Skill 與連接器，練習把活動登記與報名流程做成可用的工具。',
+    sections: [
+      {title: '先到寶庫島', items: [
+        '電視牆有上午、下午場講義。',
+        '圖書館可下載 AI 與 Muse 的 Skill，筆記區有五支 Skill 的使用說明與工具連結。'
+      ]},
+      {title: '怎麼走', items: [
+        '點地圖上的島名，再按「走進教室」，可查看該島的教材。',
+        '想關閉這張卡片，按右上角「關閉」。按「回到全圖」可回到群島總覽。'
+      ]}
+    ]
+  },
   overrides: {
     treasury: {
       sub: 'AI 與 Muse Skill',
