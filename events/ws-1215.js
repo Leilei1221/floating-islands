@@ -10,6 +10,29 @@ WS.setEvent({
     factory: 'gas-deploy', portal: 'connectors', farm: 'excel-budget', observatory: 'budget-tracking'
   },
   overrides: {
+    treasury: {
+      sub: 'AI 與 Muse Skill',
+      info: '到圖書館下載工作坊的 AI Skill。',
+      task: '',
+      handouts: [],
+      practice: [],
+      notes: [],
+      librarySections: [
+        {
+          title: 'AI 區',
+          description: '在 Claude 安裝時，請逐一上傳各支 Skill 的 ZIP。下載整包後，先解壓縮取得五個安裝檔。要使用經費控帳或成果報告時，先完成活動簽呈 Skill 的首次設定。',
+          bundle: 'workshop-ai-skills.zip',
+          skills: [
+            {file: 'budget-assembler.zip', title: '經費表自動組裝助理', description: '把各子計畫的 Excel 經費表組成彙整母版，保留概算表公式。'},
+            {file: 'budget-auditor.zip', title: '經費健檢助理', description: '檢查經費項目、計算、分類與比例上限，並產出健檢報告。'},
+            {file: 'youhao-ledger.zip', title: '經費控帳助理', description: '登記支出、查餘額與核銷對帳。'},
+            {file: 'youhao-result-report.zip', title: '成果報告助理（預覽版）', description: '逐步撰寫單一分支計畫的成果報告。'},
+            {file: 'youhao-signoff.zip', title: '活動簽呈助理', description: '起草活動簽呈與活動說明，並依計畫資料核對經費。附件未含產生 Word 用的兩份範本。'}
+          ]
+        },
+        {title: 'Muse 區', description: 'Muse 專用 Skill 準備中。', skills: []}
+      ]
+    },
     workshop: {slot: '開場＋操作課 ④',
       task: '開場：完成 Claude 申請帳號、登入，認識成品、專案、Skill、連接器等操作設定。操作課 ④：在 Claude 安裝、呼叫、編輯 Skill，並設計自己的 Skill。'},
     farm: {slot: '第 5 節'}, observatory: {slot: '第 6 節・付費版示範'},

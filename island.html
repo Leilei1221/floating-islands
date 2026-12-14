@@ -167,10 +167,33 @@ document.getElementById('back').href='index-3d.html?event='+encodeURIComponent(W
 const pg=(d&&d.page)||{};
 const files=d?[...(d.handouts||[]).filter(h=>h.file&&!h.tv).map(h=>({label:h.label,file:h.file,dl:false})),...(d.practice||[]).map(p=>({label:p.label,file:p.file,dl:true}))]:[];
 const tvPages=d?(d.handouts||[]).filter(h=>h.file&&h.tv):[];
+const librarySections=d?.librarySections||[];
+const skillBase='skills/ai/';
+const githubSkillBase='https://github.com/Leilei1221/floating-islands/raw/refs/heads/main/'+skillBase;
+function addSkillDownloads(container,file,label){
+  const download=el('a','btn','⬇ '+label);
+  download.href=skillBase+file;
+  download.download=file;
+  const github=el('a','btn','從 GitHub 下載 '+file);
+  github.href=githubSkillBase+file;
+  container.append(download,github);
+}
 const ZONES=[
   {key:'library',icon:'📚',name:'圖書館',hint:'講義與下載檔',unit:'份教材',
-   count:()=>files.length+(pg.images||[]).length+((d&&d.pages)||[]).length,
+   count:()=>librarySections.reduce((total,section)=>total+section.skills.length,0)+files.length+(pg.images||[]).length+((d&&d.pages)||[]).length,
    render(b){
+     librarySections.forEach(section=>{
+       const group=el('section');
+       group.append(el('h3',null,section.title),el('p',null,section.description));
+       if(section.bundle)addSkillDownloads(group,section.bundle,'下載全部 5 支 Skill');
+       section.skills.forEach(skill=>{
+         const item=el('div','prompt');
+         item.append(el('strong',null,skill.title),el('p',null,skill.description));
+         addSkillDownloads(item,skill.file,'下載 '+skill.file);
+         group.appendChild(item);
+       });
+       b.appendChild(group);
+     });
      ((d&&d.pages)||[]).forEach(p=>{b.appendChild(el('h3',null,p.title||'講義'));if((p.points||[]).length){const u=el('ul');p.points.forEach(t=>u.appendChild(el('li',null,t)));b.appendChild(u)}});
      if(files.length){b.appendChild(el('h3',null,'下載檔'));files.forEach(f=>{const a=el('a','btn',(f.dl?'⬇ ':'📄 ')+f.label);a.href=href(f.file);if(f.dl)a.setAttribute('download','');else{a.target='_blank';a.rel='noopener'}b.appendChild(a)})}
      if((pg.images||[]).length){b.appendChild(el('h3',null,'講義'));const g=el('div','grid');pg.images.forEach(im=>{const f=el('figure');const i=el('img');i.src=href(im.file);i.alt=im.caption;i.loading='lazy';f.appendChild(i);f.appendChild(el('figcaption',null,im.caption));g.appendChild(f)});b.appendChild(g)}
