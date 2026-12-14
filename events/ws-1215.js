@@ -32,7 +32,7 @@ WS.setEvent({
         {label: '上午場講義：高優行政 AI 實戰（網頁）', file: 'files/ws-1215-morning.html', tv: true},
         {label: '下午場講義：Excel 經費表實戰與 Skill 製作（網頁）', file: 'files/ws-1215-afternoon.html', tv: true}
       ],
-      practice: [],
+      practice: [{label: '練習用的經費審查檔案（示範用 Excel）', file: 'files/假預算經費表（示範用）.xlsx'}],
       noteFiles: [{label: '高優行政五支 Skill 使用說明', file: 'files/youhao-skill-guide.html'}],
       librarySections: [
         {
