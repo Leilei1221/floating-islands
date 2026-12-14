@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高優行政五支 Skill 使用說明</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#1e302d;background:#f6f8f5;line-height:1.75}
+body{margin:0}
+main{max-width:52rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 3rem}
+h1,h2,h3{line-height:1.35}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);margin:.5rem 0}
+h2{font-size:1.5rem;margin-top:2rem}
+h3{font-size:1.2rem;margin:0 0 .5rem}
+a{color:#135b4c;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #196f61;outline-offset:3px}
+p,ul,ol{margin:.65rem 0}
+ul,ol{padding-left:1.6rem}
+.prep,article{padding:1.15rem 1.35rem;border:1px solid #cadbd4;border-radius:.8rem;margin:1rem 0}
+.prep{background:#e7f3ed}
+.prep h2{margin-top:0}
+article{background:#fff}
+article p:last-child{margin-bottom:0}
+code{overflow-wrap:anywhere}
+@media print{
+  :root{background:#fff;color:#111}
+  main{max-width:none;padding:0}
+  article,.prep{break-inside:avoid}
+  .back{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../../../island.html?event=ws-1215#treasury/notes">← 回寶庫島筆記區</a>
+<h1>高優行政五支 Skill 使用說明</h1>
+<p>適用工作坊的 AI 版與 Muse 版。請從寶庫島圖書館下載對應平台的檔案。</p>
+
+<section class="prep" aria-labelledby="materials">
+<h2 id="materials">主要範本與訓練資料</h2>
+<p>可用學校帳號登入<a href="https://saprogram.tw/">教育部高中優質化輔助方案資訊網</a>，下載本校同一學年度的<strong>計畫書（PDF）</strong>和<strong>經費檔（ODS，副檔名 <code>.ods</code>）</strong>，作為設定 Skill 的訓練資料。若帳號看不到本校檔案，請向校內高優承辦人索取同一版本。</p>
+<p>選用核定版或校內最後確認的版本。Skill 會從這兩份檔案擷取子計畫編碼、名稱、負責人與經費明細，整理成後續任務使用的學校資料。校內原檔與匯出的學校資料請留在學校授權的環境。</p>
+</section>
+
+<section aria-labelledby="setup">
+<h2 id="setup">第一次使用學員版</h2>
+<ol>
+<li><strong>先開啟活動簽呈助理。</strong>提供本校計畫書 PDF 和經費檔 ODS，請它執行首次設定。若手上已有同一版本的 XLSX，也可以用於匯入。</li>
+<li><strong>核對資料。</strong>確認學年度、子計畫編碼、負責人、經費歸屬、金額與「元／仟元」單位，再儲存學校計畫資料 <code>plans.json</code>。</li>
+<li><strong>沿用同一份資料。</strong>活動簽呈、經費控帳、成果報告可使用同一份計畫資料，必要時在新工作環境提供該檔。經費控帳另外需要上繳版 XLSX 來建立帳本；若原檔是 ODS，先另存 XLSX。</li>
+</ol>
+</section>
+
+<section aria-labelledby="skills">
+<h2 id="skills">依工作選擇 Skill</h2>
+<article>
+<h3>經費表自動組裝助理 <code>budget-assembler</code></h3>
+<p><strong>何時用：</strong>收齊各子計畫經費表，要整理成全校彙整大表。</p>
+<p><strong>怎麼用：</strong>提供空白匯整母版 XLSX，以及檔名以計畫編碼開頭的各子計畫 XLSX。執行前確認各檔包含上下學期的概算表、物品費和資料蒐集費分頁。</p>
+<p><strong>會拿到：</strong>另存的新 Excel，保留子計畫概算表的計算公式，彙整物品費與資料蒐集費明細，並建立會計年度的加總公式。</p>
+</article>
+<article>
+<h3>經費健檢助理 <code>budget-auditor</code></h3>
+<p><strong>何時用：</strong>送出經費表前，想先找出可能被退件的地方。</p>
+<p><strong>怎麼用：</strong>指定要檢查的一份或多份 XLSX。助理以唯讀方式檢查項目、計算、分類、編列比例與設備費限額。</p>
+<p><strong>會拿到：</strong>列出「沒問題、需注意、可能被退件」三類結果的健檢報告，以及修改建議。</p>
+</article>
+<article>
+<h3>經費控帳助理 <code>youhao-ledger</code></h3>
+<p><strong>何時用：</strong>查餘額、登記已簽未銷的支出，或核對實際核銷金額。</p>
+<p><strong>怎麼用：</strong>用本校計畫資料和上繳版 XLSX 初始化帳本。簽呈核准後登記預留支出，收支明細完成後登記核銷。每次改帳前核對變動摘要。</p>
+<p><strong>會拿到：</strong>各項經費餘額、支出摘要和操作紀錄。</p>
+</article>
+<article>
+<h3>成果報告助理 <code>youhao-result-report</code>（預覽版）</h3>
+<p><strong>何時用：</strong>學期末要整理一個分支計畫的成果。</p>
+<p><strong>怎麼用：</strong>指定學期與子計畫，提供執行情形、實際成效或回饋，以及最多四張有說明的照片。計畫目標與執行實績分開核對。</p>
+<p><strong>會拿到：</strong>整理了計畫基本資料、指標、執行情形和照片的兩欄式 Word 草稿。</p>
+</article>
+<article>
+<h3>活動簽呈助理 <code>youhao-signoff</code></h3>
+<p><strong>何時用：</strong>活動要送簽，需要準備簽呈、活動說明與經費概算。</p>
+<p><strong>怎麼用：</strong>完成首次設定後，提供子計畫、活動內容、時間、地點、對象及預計支出。助理逐項對照原計畫經費，先列出核對結果供老師確認。</p>
+<p><strong>會拿到：</strong>活動簽呈與活動說明草稿。Muse 版已附通用 Word 範本；本次 AI 版安裝包需補入簽呈與活動說明兩份 Word 範本，才能依原流程產出文件。</p>
+</article>
+</section>
+
+<p><a href="../../../island.html?event=ws-1215#treasury/library">前往圖書館下載 AI 版或 Muse 版</a></p>
+</main>
+</body>
+</html>

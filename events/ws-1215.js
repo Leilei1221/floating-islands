@@ -17,6 +17,7 @@ WS.setEvent({
       handouts: [],
       practice: [],
       notes: [],
+      noteFiles: [{label: '高優行政五支 Skill 使用說明', file: 'files/youhao-skill-guide.html'}],
       librarySections: [
         {
           title: 'AI 區',

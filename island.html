@@ -168,6 +168,7 @@ const pg=(d&&d.page)||{};
 const files=d?[...(d.handouts||[]).filter(h=>h.file&&!h.tv).map(h=>({label:h.label,file:h.file,dl:false})),...(d.practice||[]).map(p=>({label:p.label,file:p.file,dl:true}))]:[];
 const tvPages=d?(d.handouts||[]).filter(h=>h.file&&h.tv):[];
 const librarySections=d?.librarySections||[];
+const noteFiles=d?.noteFiles||[];
 const skillBase='skills/';
 const githubSkillBase='https://github.com/Leilei1221/floating-islands/raw/refs/heads/main/'+skillBase;
 function addSkillDownloads(container,folder,file,label){
@@ -209,9 +210,10 @@ const ZONES=[
      if(v.file){const vid=el('video');vid.controls=true;vid.preload='metadata';vid.src=href(v.file);f.appendChild(vid)}
      else if(v.url){const a=el('a','btn','在新分頁開啟影片 ↗');a.href=v.url;a.target='_blank';a.rel='noopener';f.appendChild(a)}
      const c=el('figcaption',null,v.label);if(v.note)c.appendChild(el('small',null,v.note));f.appendChild(c);g.appendChild(f)});b.appendChild(g)}},
-  {key:'notes',icon:'📝',name:'筆記區',hint:'重點、小撇步、提示詞',unit:'則筆記',
-   count:()=>(pg.points||[]).length+(d.notes||[]).length+(d.prompts||[]).length,
+  {key:'notes',icon:'📝',name:'筆記區',hint:noteFiles.length?'使用說明':'重點、小撇步、提示詞',unit:noteFiles.length?'項內容':'則筆記',
+   count:()=>noteFiles.length+(pg.points||[]).length+(d.notes||[]).length+(d.prompts||[]).length,
    render(b){
+     noteFiles.forEach(file=>{const a=el('a','btn','📄 '+file.label);a.href=href(file.file);b.appendChild(a)});
      if((pg.points||[]).length){b.appendChild(el('h3',null,'重點'));const u=el('ul');pg.points.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
      if((d.notes||[]).length){b.appendChild(el('h3',null,'小撇步'));const u=el('ul');d.notes.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
      if((d.prompts||[]).length){b.appendChild(el('h3',null,'提示詞'));d.prompts.forEach(p=>{const box=el('div','prompt');box.appendChild(el('strong',null,p.label||'提示詞'));box.appendChild(el('pre',null,p.text));
