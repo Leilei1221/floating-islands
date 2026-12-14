@@ -18,12 +18,12 @@ WS.island({
     {label: 'budget-assembler（經費表自動組裝助理）', file: 'files/budget-assembler_SKILL.md'},
     {label: 'budget-auditor（經費表健檢助理）', file: 'files/budget-auditor_SKILL.md'}
   ],
+  notesTitle: '好用 AI 工具推薦',
   notes: [
-    '📌 好用 AI 工具推薦',
-    '【拾音 Shiyin】免費開源的會議錄音助手。錄音後自動產生逐字稿、辨識講者、整理摘要與待辦事項。本機處理不上傳，支援 Zoom／Meet／Teams。AI 摘要需自備 API（Claude 或 ChatGPT）。👉 https://shiyin.weibuilds.com',
-    '【Typeless】AI 語音輸入工具，講話就能打字。自動去除贅字、修正口誤、整理文句結構，支援 100+ 語言與即時翻譯。免費版每週有限字數，Pro 版年繳 $12/月。全平台可用（Mac／Win／Linux／iOS／Android）。👉 https://www.typeless.com',
-    '【Editkin】開源免費的本機影片剪輯器，搭配 AI 助手透過 MCP 傳送剪輯指令，可以先預覽再套用。瀏覽器與桌面版皆可使用，影片不用上傳雲端。👉 https://hao0321.com/works/editkin/',
-    '【Notion】免費的全方位工作空間，集文件、資料庫、Wiki、專案管理於一身。教育工作者用學校 email 可申請免費 Education Plus Plan。可連接 Claude 做 AI 問答與自動化。👉 https://www.notion.com'
+    '【拾音 Shiyin】會議錄音與逐字稿工具，可辨識講者、整理摘要與待辦事項。https://shiyin.weibuilds.com',
+    '【Typeless】語音輸入工具，可將口述轉為文字，自動去除贅字並整理語句。https://www.typeless.com',
+    '【Notion】工作空間，可集中整理筆記、文件、資料庫與專案。https://www.notion.com',
+    '【Editkin】本機影片剪輯工具，可搭配 AI 助手預覽並套用剪輯。https://hao0321.com/works/editkin/'
   ],
   guide: 'bilu'
 });

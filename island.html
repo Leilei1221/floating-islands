@@ -215,7 +215,7 @@ const ZONES=[
    count:()=>noteFiles.length+(pg.points||[]).length+(d.notes||[]).length+(d.prompts||[]).length,
    render(b){
      if((pg.points||[]).length){b.appendChild(el('h3',null,'重點'));const u=el('ul');pg.points.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
-     if((d.notes||[]).length){b.appendChild(el('h3',null,'小撇步'));const u=el('ul');d.notes.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
+     if((d.notes||[]).length){b.appendChild(el('h3',null,d.notesTitle||'小撇步'));const u=el('ul');d.notes.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
      noteFiles.forEach(file=>{
        const url=href(file.file);
        const a=el('a','btn','另開分頁閱讀｜'+file.label);
