@@ -624,14 +624,15 @@
       </div>
 
       <h3>核心觀念</h3>
-      <p>Skill 是一份告訴 AI「怎麼做某件事」的指令文件（SKILL.md），三家 AI 都能用。</p>
+      <p>Skill 是一份告訴 AI「怎麼做某件事」的指令文件。不同平台的檔案格式與操作方式可能不同。</p>
       <ul>
         <li><strong>Claude</strong>：叫它「技能（Skill）」</li>
         <li><strong>ChatGPT</strong>：叫它「技能」（網頁版與桌機版各裝一次）</li>
         <li><strong>Gemini</strong>：也叫「技能」</li>
+        <li><strong>Muse AI</strong>：把 Muse 專用 <code>.skill</code> 檔直接交給 AI，再用關鍵字啟動。</li>
       </ul>
       <div class="note-box">
-        💡 同一份 SKILL.md，三家都能用——「三國鼎立」。
+        💡 寶庫島圖書館分為「AI 區」和「Muse 區」。Muse 使用的 Skill 語法不同，請到「Muse 區」下載專用檔。
       </div>
 
       <h3>安裝 Skill 的方式</h3>
@@ -701,7 +702,7 @@
   <section class="section theme-sky" id="s5">
     <div class="section-header">
       <span class="section-num">5</span>
-      <h2>Skill 安裝與呼叫（三家實作）</h2>
+      <h2>Skill 安裝與呼叫</h2>
       <span class="time-badge">約 25 min</span>
     </div>
     <div class="section-body">
@@ -713,7 +714,7 @@
       <h3>什麼是 Skill？</h3>
       <p>一份 SKILL.md 指令檔，教 AI「怎麼做某件事」。像是給 AI 一本 SOP 手冊。</p>
 
-      <h3>安裝方式對照表</h3>
+      <h3>Gemini、ChatGPT、Claude 安裝方式對照</h3>
       <table>
         <tr><th>步驟</th><th>Gemini</th><th>ChatGPT 網頁</th><th>ChatGPT 桌機</th><th>Claude</th></tr>
         <tr>
@@ -738,6 +739,14 @@
           <td>/ 選技能；或 ＋</td>
         </tr>
       </table>
+
+      <h3 id="muse-skill">Muse AI 的 Skill 操作</h3>
+      <p>Muse 沒有專門的 Skill 安裝入口。把專用檔直接交給對話中的 AI，Muse 就會自行處理。</p>
+      <ol>
+        <li><strong>下載：</strong>到<a href="../../../island.html?event=ws-1215#treasury/library">寶庫島 → 圖書館</a>的「Muse 區」，下載要用的 <code>.skill</code> 檔。如下載整包，請先解壓縮再選單支檔案。</li>
+        <li><strong>交給 AI：</strong>把 <code>.skill</code> 檔附加到 Muse 的對話中，讓 AI 讀取並處理。</li>
+        <li><strong>呼叫：</strong>在對話中輸入該支 Skill 的關鍵字。例如使用經費健檢助理時，輸入「審查經費表」並提供要檢查的檔案。</li>
+      </ol>
 
       <h3>課前影片參考</h3>
       <table>
