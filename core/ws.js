@@ -12,11 +12,12 @@ window.WS = {
     const query = version ? '?v=' + encodeURIComponent(version) : '';
     document.write('<script src="' + prefix + 'events/' + this.eventId() + '.js' + query + '"><\/script>');
   },
-  loadIslands(prefix) {
+  loadIslands(prefix, version) {
     if (!this.event) return;
     const ids = [...new Set(Object.values(this.event.slots || {}))];
+    const query = version ? '?v=' + encodeURIComponent(version) : '';
     for (const id of ids) if (/^[a-z0-9-]{1,40}$/.test(id))
-      document.write('<script src="' + prefix + 'islands/' + id + '/island.js"><\/script>');
+      document.write('<script src="' + prefix + 'islands/' + id + '/island.js' + query + '"><\/script>');
   },
   build(prefix) {
     const out = {}, e = this.event || {slots:{}};
