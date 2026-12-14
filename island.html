@@ -120,10 +120,10 @@ li a.url{color:#6b4c95;text-decoration:underline;text-underline-offset:2px;overf
 /* 手機畫面小，人數改放在教室下方一條，不壓到走到左邊的引導員 */
 @media (max-width:680px){.headcount{position:relative;left:auto;bottom:auto;display:block;border-radius:0;border:0;border-top:1px solid #e3cfb2;text-align:center;box-shadow:none}}
 </style>
-<script src="core/ws.js?v=island-names-20261215"></script>
+<script src="core/ws.js?v=muse-island-20261215"></script>
 <script src="core/presence.js"></script>
-<script>WS.loadEvent("", "island-names-20261215");</script>
-<script>WS.loadIslands("", "island-names-20261215");</script>
+<script>WS.loadEvent("", "muse-island-20261215");</script>
+<script>WS.loadIslands("", "muse-island-20261215");</script>
 <script>window.ISLAND_DATA = WS.build("");</script>
 </head>
 <body>
@@ -171,6 +171,17 @@ const tvPages=d?(d.handouts||[]).filter(h=>(h.file||h.url)&&h.tv&&!h.download):[
 const tvDownloads=d?(d.handouts||[]).filter(h=>h.file&&h.tv&&h.download):[];
 const librarySections=d?.librarySections||[];
 const noteFiles=d?.noteFiles||[];
+const libraryPrompts=d?.libraryPrompts||[];
+function renderPrompt(container,p){
+  const box=el('div','prompt');
+  box.appendChild(el('strong',null,p.label||'提示詞'));
+  if(p.intro)box.appendChild(el('p',null,p.intro));
+  const button=el('button','btn','複製指令');
+  button.type='button';
+  button.onclick=()=>copy(p.text,button);
+  box.append(button,el('pre',null,p.text));
+  container.appendChild(box);
+}
 const skillBase='skills/';
 const githubSkillBase='https://github.com/Leilei1221/floating-islands/raw/refs/heads/main/'+skillBase;
 function addSkillDownloads(container,folder,file,label){
@@ -182,9 +193,10 @@ function addSkillDownloads(container,folder,file,label){
   container.append(download,github);
 }
 const ZONES=[
-  {key:'library',icon:'📚',name:'圖書館',hint:'講義與下載檔',unit:'份教材',
-   count:()=>librarySections.reduce((total,section)=>total+section.skills.length,0)+files.length+(pg.images||[]).length+((d&&d.pages)||[]).length,
+  {key:'library',icon:'📚',name:'圖書館',hint:libraryPrompts.length?'可複製的安全指令':'講義與下載檔',unit:'份教材',
+   count:()=>libraryPrompts.length+librarySections.reduce((total,section)=>total+section.skills.length,0)+files.length+(pg.images||[]).length+((d&&d.pages)||[]).length,
    render(b){
+     libraryPrompts.forEach(prompt=>renderPrompt(b,prompt));
      librarySections.forEach(section=>{
        const group=el('section');
        group.append(el('h3',null,section.title),el('p',null,section.description));
@@ -238,8 +250,7 @@ const ZONES=[
        if(file.allowClipboard)frame.allow='clipboard-write';
        b.append(a,frame);
      });
-     if((d.prompts||[]).length){b.appendChild(el('h3',null,'提示詞'));d.prompts.forEach(p=>{const box=el('div','prompt');box.appendChild(el('strong',null,p.label||'提示詞'));box.appendChild(el('pre',null,p.text));
-       const c=el('button','btn','複製');c.type='button';c.onclick=()=>copy(p.text,c);box.appendChild(c);b.appendChild(box)})}
+     if((d.prompts||[]).length){b.appendChild(el('h3',null,'提示詞'));d.prompts.forEach(p=>renderPrompt(b,p))}
    }}
 ];
 /* 筆記文字裡的網址變成可點的連結（另開分頁）；「島名」（本場有開的別座島）變成走過去的連結；其餘文字照舊當純文字 */
