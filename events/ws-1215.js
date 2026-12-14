@@ -14,7 +14,10 @@ WS.setEvent({
       sub: 'AI 與 Muse Skill',
       info: '到圖書館下載工作坊的 AI 與 Muse Skill。',
       task: '',
-      handouts: [],
+      handouts: [
+        {label: '上午場講義：高優行政 AI 實戰（網頁）', file: 'files/liujia-morning.html', tv: true},
+        {label: '下午場講義：AI 三國鼎立 × 自己建 Skill（網頁）', file: 'files/liujia-afternoon.html', tv: true}
+      ],
       practice: [],
       noteFiles: [{label: '高優行政五支 Skill 使用說明', file: 'files/youhao-skill-guide.html'}],
       librarySections: [
