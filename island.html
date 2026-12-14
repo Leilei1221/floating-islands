@@ -168,14 +168,14 @@ const pg=(d&&d.page)||{};
 const files=d?[...(d.handouts||[]).filter(h=>h.file&&!h.tv).map(h=>({label:h.label,file:h.file,dl:false})),...(d.practice||[]).map(p=>({label:p.label,file:p.file,dl:true}))]:[];
 const tvPages=d?(d.handouts||[]).filter(h=>h.file&&h.tv):[];
 const librarySections=d?.librarySections||[];
-const skillBase='skills/ai/';
+const skillBase='skills/';
 const githubSkillBase='https://github.com/Leilei1221/floating-islands/raw/refs/heads/main/'+skillBase;
-function addSkillDownloads(container,file,label){
+function addSkillDownloads(container,folder,file,label){
   const download=el('a','btn','⬇ '+label);
-  download.href=skillBase+file;
+  download.href=skillBase+folder+file;
   download.download=file;
   const github=el('a','btn','從 GitHub 下載 '+file);
-  github.href=githubSkillBase+file;
+  github.href=githubSkillBase+folder+file;
   container.append(download,github);
 }
 const ZONES=[
@@ -185,11 +185,12 @@ const ZONES=[
      librarySections.forEach(section=>{
        const group=el('section');
        group.append(el('h3',null,section.title),el('p',null,section.description));
-       if(section.bundle)addSkillDownloads(group,section.bundle,'下載全部 5 支 Skill');
+       const folder=section.folder+'/';
+       if(section.bundle)addSkillDownloads(group,folder,section.bundle,'下載本區全部 '+section.skills.length+' 支 Skill');
        section.skills.forEach(skill=>{
          const item=el('div','prompt');
          item.append(el('strong',null,skill.title),el('p',null,skill.description));
-         addSkillDownloads(item,skill.file,'下載 '+skill.file);
+         addSkillDownloads(item,folder,skill.file,'下載 '+skill.file);
          group.appendChild(item);
        });
        b.appendChild(group);

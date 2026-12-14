@@ -12,7 +12,7 @@ WS.setEvent({
   overrides: {
     treasury: {
       sub: 'AI 與 Muse Skill',
-      info: '到圖書館下載工作坊的 AI Skill。',
+      info: '到圖書館下載工作坊的 AI 與 Muse Skill。',
       task: '',
       handouts: [],
       practice: [],
@@ -20,6 +20,7 @@ WS.setEvent({
       librarySections: [
         {
           title: 'AI 區',
+          folder: 'ai',
           description: '在 Claude 安裝時，請逐一上傳各支 Skill 的 ZIP。下載整包後，先解壓縮取得五個安裝檔。要使用經費控帳或成果報告時，先完成活動簽呈 Skill 的首次設定。',
           bundle: 'workshop-ai-skills.zip',
           skills: [
@@ -30,7 +31,19 @@ WS.setEvent({
             {file: 'youhao-signoff.zip', title: '活動簽呈助理', description: '起草活動簽呈與活動說明，並依計畫資料核對經費。附件未含產生 Word 用的兩份範本。'}
           ]
         },
-        {title: 'Muse 區', description: 'Muse 專用 Skill 準備中。', skills: []}
+        {
+          title: 'Muse 區',
+          folder: 'muse',
+          description: '下載整包後，先解壓縮取得五個 Muse 專用 .skill 檔。學員版首次使用請依檔案內的說明匯入本校資料。',
+          bundle: 'workshop-muse-skills.zip',
+          skills: [
+            {file: 'budget-assembler.skill', title: '經費表自動組裝助理', description: '組裝各子計畫的 Excel 經費表，保留概算表公式。'},
+            {file: 'budget-auditor.skill', title: '經費健檢助理', description: '檢查費用項目、計算、分類與比例上限。'},
+            {file: 'hlhs-youhao-ledger-learner.skill', title: '經費控帳助理（學員版）', description: '登記支出、查餘額與核銷對帳。'},
+            {file: 'hlhs-youhao-result-report-learner.skill', title: '成果報告助理（學員預覽版）', description: '逐步撰寫單一分支計畫的成果報告。'},
+            {file: 'hlhs-youhao-signoff-learner.skill', title: '活動簽呈助理（學員版）', description: '起草活動簽呈和活動說明，並依計畫核對經費。'}
+          ]
+        }
       ]
     },
     workshop: {slot: '開場＋操作課 ④',
