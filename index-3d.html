@@ -16,9 +16,9 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 [hidden]{display:none!important}
 #card .wlist{margin:4px 0 0;padding-left:18px;font-size:15px}#card .wlist li{margin:3px 0}
 </style>
-<script src="core/ws.js?v=muse-island-20261215"></script>
+<script src="core/ws.js?v=muse-links-20261215"></script>
 <script src="core/presence.js"></script>
-<script>WS.loadEvent("", "muse-island-20261215");</script>
+<script>WS.loadEvent("", "muse-links-20261215");</script>
 <script>WS.loadIslands("");</script>
 <script>window.ISLAND_DATA = WS.build("");</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -158,9 +158,9 @@ function renderCard(island) {
   if (!island.closed) { const c = el('p','fi-card'); c.dataset.island = island.id; c.hidden = !window.fiCrowdLine; if (window.fiCrowdLine) c.textContent = window.fiCrowdLine(island.id); box.appendChild(c); }
   if (d.task) { box.appendChild(el('h3',null,'學員任務')); box.appendChild(el('p','itask',d.task)); }
   else box.appendChild(el('p','itask', island.closed ? '這座島本場沒有安排課程。' : (d.info || '')));
-  const page = 'island.html?event=' + encodeURIComponent(WS.eventId()) + '&v=muse-island-20261215#' + island.id;
+  const page = 'island.html?event=' + encodeURIComponent(WS.eventId()) + '&v=muse-links-20261215#' + island.id;
   const pg = d.page || {};
-  const has = [d.handouts, d.videos, d.practice, d.pages, pg.images, pg.points, d.notes, d.prompts, d.noteFiles, d.libraryPrompts].some(a => a && a.length)
+  const has = [d.handouts, d.videos, d.practice, d.pages, pg.images, pg.points, d.notes, d.prompts, d.noteFiles, d.libraryPrompts, d.libraryLinks].some(a => a && a.length)
     || (d.librarySections || []).some(section => (section.skills || []).length);
   if (d.submit) { box.appendChild(el('h3',null,'繳交方式')); box.appendChild(el('p','itask',d.submit)); }
   if (has && !island.closed && !d.missing) { const a = el('a','mat open','走進教室 →'); a.href = page; box.appendChild(a); }

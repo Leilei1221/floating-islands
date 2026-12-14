@@ -79,6 +79,7 @@ h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0}
 .panel-head h2{margin:0;font-size:22px}
 .panel-body{padding:8px 20px 28px}
 .note-document{display:block;width:100%;height: min(68vh, 48rem);margin:12px 0;border:1px solid #e3cfb2;border-radius:12px;background:#f6f8f5}
+.library-section{scroll-margin-top:72px}
 .panel-body h3{font-size:19px;margin:22px 0 8px}
 .grid{display:grid;gap:18px}
 figure{margin:0;background:#fff8e9;border:1px solid #e3cfb2;border-radius:12px;padding:12px}
@@ -120,10 +121,10 @@ li a.url{color:#6b4c95;text-decoration:underline;text-underline-offset:2px;overf
 /* 手機畫面小，人數改放在教室下方一條，不壓到走到左邊的引導員 */
 @media (max-width:680px){.headcount{position:relative;left:auto;bottom:auto;display:block;border-radius:0;border:0;border-top:1px solid #e3cfb2;text-align:center;box-shadow:none}}
 </style>
-<script src="core/ws.js?v=muse-island-20261215"></script>
+<script src="core/ws.js?v=muse-links-20261215"></script>
 <script src="core/presence.js"></script>
-<script>WS.loadEvent("", "muse-island-20261215");</script>
-<script>WS.loadIslands("", "muse-island-20261215");</script>
+<script>WS.loadEvent("", "muse-links-20261215");</script>
+<script>WS.loadIslands("", "muse-links-20261215");</script>
 <script>window.ISLAND_DATA = WS.build("");</script>
 </head>
 <body>
@@ -159,7 +160,7 @@ const GUIDES={
 Object.entries(GUIDES).forEach(([k,g])=>{if(g.pose)return;const p='assets/guide/'+k+'/';
   g.pose={wave:p+'threeq.png',sit:p+'front.png',point:p+'side.png',talk:p+'threeq.png'};g.avatar=p+'smile.png';g.round=true});
 
-const [id, zoneInHash] = location.hash.slice(1).split('/');
+const [id, zoneInHash, sectionInHash] = location.hash.slice(1).split('/');
 const d = (window.ISLAND_DATA||{})[id], main = document.getElementById('main');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const base=d?(d.base||''):'', href=p=>encodeURI(base+p);
@@ -172,6 +173,7 @@ const tvDownloads=d?(d.handouts||[]).filter(h=>h.file&&h.tv&&h.download):[];
 const librarySections=d?.librarySections||[];
 const noteFiles=d?.noteFiles||[];
 const libraryPrompts=d?.libraryPrompts||[];
+const libraryLinks=d?.libraryLinks||[];
 function renderPrompt(container,p){
   const box=el('div','prompt');
   box.appendChild(el('strong',null,p.label||'提示詞'));
@@ -194,11 +196,19 @@ function addSkillDownloads(container,folder,file,label){
 }
 const ZONES=[
   {key:'library',icon:'📚',name:'圖書館',hint:libraryPrompts.length?'可複製的安全指令':'講義與下載檔',unit:'份教材',
-   count:()=>libraryPrompts.length+librarySections.reduce((total,section)=>total+section.skills.length,0)+files.length+(pg.images||[]).length+((d&&d.pages)||[]).length,
+   count:()=>libraryLinks.length+libraryPrompts.length+librarySections.reduce((total,section)=>total+section.skills.length,0)+files.length+(pg.images||[]).length+((d&&d.pages)||[]).length,
    render(b){
+     libraryLinks.forEach(link=>{
+       const a=el('a','btn',link.label);
+       a.href=link.url;
+       a.target='_blank';
+       a.rel='noopener';
+       b.appendChild(a);
+     });
      libraryPrompts.forEach(prompt=>renderPrompt(b,prompt));
      librarySections.forEach(section=>{
-       const group=el('section');
+       const group=el('section','library-section');
+       group.dataset.librarySection=section.folder;
        group.append(el('h3',null,section.title),el('p',null,section.description));
        const folder=section.folder+'/';
        if(section.bundle)addSkillDownloads(group,folder,section.bundle,'下載本區全部 '+section.skills.length+' 支 Skill');
@@ -272,10 +282,15 @@ function fallback(t,done){const ta=el('textarea');ta.value=t;document.body.appen
 
 const wrap=document.getElementById('wrap'),pbody=document.getElementById('pbody'),ptitle=document.getElementById('ptitle');
 let openedHere=false,lastBtn=null;
-function openZone(key){const z=ZONES.find(z=>z.key===key);if(!z)return;
+function openZone(key, section){const z=ZONES.find(z=>z.key===key);if(!z)return;
   ptitle.textContent=z.icon+' '+z.name;pbody.replaceChildren();
   if(z.count())z.render(pbody);else pbody.appendChild(el('p','soon','這裡還在準備中，先到其他地方看看吧！'));
-  wrap.classList.add('open');document.body.classList.add('locked');document.getElementById('close').focus()}
+  wrap.classList.add('open');document.body.classList.add('locked');document.getElementById('close').focus();
+  if(key==='library'&&section){
+    const target=[...pbody.querySelectorAll('[data-library-section]')].find(el=>el.dataset.librarySection===section);
+    target?.scrollIntoView({block:'start'});
+  }
+}
 function closePanel(){wrap.classList.remove('open');document.body.classList.remove('locked');
   pbody.querySelectorAll('video').forEach(v=>v.pause());if(lastBtn)lastBtn.focus();if(homeHook)homeHook()}
 let walkHook=null,homeHook=null;
@@ -285,7 +300,7 @@ function leaveZone(){if(openedHere){openedHere=false;history.back()}else{history
 document.getElementById('close').onclick=leaveZone;
 wrap.addEventListener('click',e=>{if(e.target===wrap)leaveZone()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap.classList.contains('open'))leaveZone()});
-window.addEventListener('hashchange',()=>{const z=location.hash.slice(1).split('/')[1];if(z)openZone(z);else{openedHere=false;closePanel()}});
+window.addEventListener('hashchange',()=>{const [,z,section]=location.hash.slice(1).split('/');if(z)openZone(z,section);else{openedHere=false;closePanel()}});
 
 if(!d||d.missing){main.appendChild(el('p','empty-msg',d&&d.missing?d.info:'找不到這座島。請從群島地圖重新點選。'))}
 else{
@@ -410,7 +425,7 @@ else{
   if(d.submit)bub.appendChild(el('p',null,'繳交方式：'+d.submit));
   bub.appendChild(el('p',null,'點書櫃、電視牆或筆記區，就能看教材喔！'));
   talk.appendChild(bub);main.appendChild(talk);main.appendChild(list);
-  if(zoneInHash)openZone(zoneInHash);
+  if(zoneInHash)openZone(zoneInHash,sectionInHash);
 }
 }
 </script>

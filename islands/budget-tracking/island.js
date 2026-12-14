@@ -8,6 +8,10 @@ WS.island({
   guide: 'meixin',
   noteFiles: [{label: 'Muse AI 個人化代理與影片筆記', file: 'files/muse-notes.html'}],
   videos: [{label: 'Muse 入門三件事', file: 'videos/muse-whiteboard-voiceover-synced.mp4', note: '白板模擬教學｜4 分 11 秒'}],
+  libraryLinks: [
+    {label: 'Muse 官網', url: 'https://muse.ai/'},
+    {label: '到寶庫島 Muse 區下載專用 Skill', url: 'island.html?event=ws-1215&v=muse-links-20261215#treasury/library/muse'}
+  ],
   libraryPrompts: [{
     label: 'Muse AI 安全性鐵則',
     intro: '第一次與 Muse 對話時，請複製並貼上完整指令。',
