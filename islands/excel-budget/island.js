@@ -5,6 +5,10 @@ WS.island({
   info: '經費表的公式、防錯、鎖定設計，以及收回後的大表彙整。這段在 Token 冷卻時操作，不需要 AI。',
   task: '跟著操作完成經費表三層防錯設計，並學會收回後的大表彙整技巧。',
   roomArt: 'images/room.jpg',
+  handouts: [
+    {label: 'Excel 經費表母版', file: '../downloads/files/115高中優質化經費表母版.xlsx', tv: true, download: true},
+    {label: 'Excel 經費表空白匯整版', file: '../downloads/files/115高中優質化經費表空白匯整版.xlsx', tv: true, download: true}
+  ],
   pages: [
     { title: '公式應用：自動計算與跨表帶入',
       points: [
@@ -57,7 +61,7 @@ WS.island({
     '第二層：公式自動計算 → 避免人工計算失誤',
     '第三層：工作表保護 → 重要欄位不被覆蓋',
     '三層加在一起 → 老師就算不懂法規，也很難填出大錯誤',
-    '📥 Excel 經費表母版、空白匯整版、budget-assembler 與 budget-auditor Skill → 請到「寶庫島」下載'
+    '📥 Excel 經費表母版與空白匯整版可在本島電視牆下載。budget-assembler 與 budget-auditor Skill 請到「寶庫島」下載。'
   ],
   guide: 'amao'
 });

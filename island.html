@@ -120,10 +120,10 @@ li a.url{color:#6b4c95;text-decoration:underline;text-underline-offset:2px;overf
 /* 手機畫面小，人數改放在教室下方一條，不壓到走到左邊的引導員 */
 @media (max-width:680px){.headcount{position:relative;left:auto;bottom:auto;display:block;border-radius:0;border:0;border-top:1px solid #e3cfb2;text-align:center;box-shadow:none}}
 </style>
-<script src="core/ws.js?v=budget-practice-20261214"></script>
+<script src="core/ws.js?v=farm-excel-20261214"></script>
 <script src="core/presence.js"></script>
-<script>WS.loadEvent("", "budget-practice-20261214");</script>
-<script>WS.loadIslands("", "budget-practice-20261214");</script>
+<script>WS.loadEvent("", "farm-excel-20261214");</script>
+<script>WS.loadIslands("", "farm-excel-20261214");</script>
 <script>window.ISLAND_DATA = WS.build("");</script>
 </head>
 <body>
@@ -167,7 +167,8 @@ document.getElementById('back').href='index-3d.html?event='+encodeURIComponent(W
 
 const pg=(d&&d.page)||{};
 const files=d?[...(d.handouts||[]).filter(h=>h.file&&!h.tv).map(h=>({label:h.label,file:h.file,dl:false})),...(d.practice||[]).map(p=>({label:p.label,file:p.file,dl:true}))]:[];
-const tvPages=d?(d.handouts||[]).filter(h=>h.file&&h.tv):[];
+const tvPages=d?(d.handouts||[]).filter(h=>h.file&&h.tv&&!h.download):[];
+const tvDownloads=d?(d.handouts||[]).filter(h=>h.file&&h.tv&&h.download):[];
 const librarySections=d?.librarySections||[];
 const noteFiles=d?.noteFiles||[];
 const skillBase='skills/';
@@ -201,12 +202,21 @@ const ZONES=[
      if(files.length){b.appendChild(el('h3',null,'下載檔'));files.forEach(f=>{const a=el('a','btn',(f.dl?'⬇ ':'📄 ')+f.label);a.href=href(f.file);if(f.dl)a.setAttribute('download','');else{a.target='_blank';a.rel='noopener'}b.appendChild(a)})}
      if((pg.images||[]).length){b.appendChild(el('h3',null,'講義'));const g=el('div','grid');pg.images.forEach(im=>{const f=el('figure');const i=el('img');i.src=href(im.file);i.alt=im.caption;i.loading='lazy';f.appendChild(i);f.appendChild(el('figcaption',null,im.caption));g.appendChild(f)});b.appendChild(g)}
    }},
-  {key:'tv',icon:'📺',name:'電視牆',hint:(tvPages.length?'講義網頁與教學影片':'教學影片'),unit:(tvPages.length?'項內容':'支影片'),
-   count:()=>(d.videos||[]).length+tvPages.length,
+  {key:'tv',icon:'📺',name:'電視牆',hint:tvDownloads.length?'教材下載':(tvPages.length?'講義網頁與教學影片':'教學影片'),unit:(tvPages.length||tvDownloads.length?'項內容':'支影片'),
+   count:()=>(d.videos||[]).length+tvPages.length+tvDownloads.length,
    render(b){
      if(tvPages.length){b.appendChild(el('h3',null,'講義（點開另開分頁）'));tvPages.forEach(h=>{const a=el('a','btn','📄 '+h.label);a.href=href(h.file);a.target='_blank';a.rel='noopener';b.appendChild(a)})}
+     if(tvDownloads.length){
+       b.appendChild(el('h3',null,'Excel 下載'));
+       tvDownloads.forEach(h=>{
+         const a=el('a','btn','⬇ '+h.label);
+         a.href=href(h.file);
+         a.download='';
+         b.appendChild(a);
+       });
+     }
      if(!(d.videos||[]).length)return;
-     if(tvPages.length)b.appendChild(el('h3',null,'教學影片'));
+     if(tvPages.length||tvDownloads.length)b.appendChild(el('h3',null,'教學影片'));
      const g=el('div','grid');(d.videos||[]).forEach(v=>{const f=el('figure');
      if(v.file){const vid=el('video');vid.controls=true;vid.preload='metadata';vid.src=href(v.file);f.appendChild(vid)}
      else if(v.url){const a=el('a','btn','在新分頁開啟影片 ↗');a.href=v.url;a.target='_blank';a.rel='noopener';f.appendChild(a)}
