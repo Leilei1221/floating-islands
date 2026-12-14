@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>齒輪工坊筆記｜Gemini × GAS</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#392923;background:#fff8ee;line-height:1.65}
+body{margin:0}main{max-width:54rem;margin:auto;padding:1.3rem clamp(1rem,4vw,2.5rem) 3rem}
+h1,h2,h3{line-height:1.35}h1{margin:.3rem 0}h2{margin-top:2rem}
+a{color:#874226;text-underline-offset:.2em}nav{display:flex;gap:.6rem 1.1rem;flex-wrap:wrap;margin:1rem 0}
+.prompt{border:1px solid #ddc3ad;border-radius:.7rem;background:white;margin:1rem 0;padding:1rem}
+.prompt h3{margin:0}.actions{display:flex;align-items:center;gap:.75rem;margin:.6rem 0}
+button{font:inherit;cursor:pointer;color:#472a18;background:#ffe1bb;border:1px solid #cc9b76;border-radius:.4rem;padding:.35rem .7rem}
+button:focus-visible,a:focus-visible{outline:3px solid #874226;outline-offset:2px}
+pre{max-height:22rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f8f3ef;padding:.8rem;border-radius:.4rem;margin:0;font-size:.92rem}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddc3ad;padding:.55rem;text-align:left;vertical-align:top}
+li+li{margin-top:.35rem}code{overflow-wrap:anywhere}summary{font-weight:650;cursor:pointer;margin:1.2rem 0 .6rem}
+</style>
+</head>
+<body>
+<main>
+<h1>齒輪工坊筆記</h1>
+<p>用 Gemini 產出網頁和 Apps Script 後台，再部署、測試。</p>
+<nav aria-label="本頁目錄"><a href="#registration">練習一｜活動登記</a><a href="#signup">練習二｜活動報名</a><a href="#deploy">部署與測試</a><a href="#troubleshooting">常見問題</a></nav>
+<p>點「複製提示詞」後，將 <strong>【方括號】</strong>內的內容換成自己的資料，再貼進 Gemini。</p>
+<section id="registration">
+<h2>練習一｜高優活動申請與登記</h2>
+<p>老師從網頁填報活動，GAS 把資料寫入 Google 試算表、更新統計並寄信通知承辦人。</p>
+<p><a href="https://script.google.com/macros/s/AKfycbwotpbiFN44jYAMn9uxhipk1j5BrL-FIbrVQVbGfKzFY4cTwXYeD-x4fisNpM2dTQa0uA/exec" target="_blank" rel="noopener">開啟活動登記示範表單</a>。課堂測試請使用示範資料。</p>
+<div class="prompt">
+<h3>給 Gemini 的提示詞｜活動登記</h3>
+<div class="actions"><button type="button">複製提示詞</button><span role="status"></span></div>
+<pre tabindex="0">請幫我做一個 Google Apps Script（GAS）的活動登記網頁系統，輸出完整的 Code.gs 和 index.html。
+
+## 系統功能
+老師在網頁填表登記活動，資料自動寫入 Google 試算表，並寄 Email 通知承辦人。
+
+## 試算表結構（4 個分頁）
+1. 活動登記（主表）：登記編號、登記時間、申請人姓名、申請人Email、計畫主持人、計畫編碼、計畫名稱、活動名稱、活動型態、活動性質、活動日期、活動時間、活動地點、預計學生人數、預計教師人數、活動內容說明、經費小計、狀態、承辦備註。
+2. 場次明細：登記編號、場次序號、日期、時間、講師主題題目、講師姓名、內聘/外聘、節數。
+3. 統計_依類別：活動性質、次數、預估學生人次、預估教師人次、預估總人次。
+4. 統計_依子計畫：子計畫編碼、次數、預估學生人次、預估教師人次、預估總人次。
+
+## Code.gs
+- CONFIG：SPREADSHEET_ID 先留空，設定 4 個分頁名稱、NOTIFY_EMAIL。
+- doGet()：用 HtmlService.createHtmlOutputFromFile('index') 載入頁面。
+- submitRegistration(formData)：先驗證資料，產生 REG-日期時間-隨機3碼，寫入主表與 formData.sessions 場次明細，呼叫 refreshStats()，並寄信通知承辦人。
+- refreshStats()：依活動性質和子計畫編碼更新兩個統計分頁。A1- 開頭歸 A1 群組及 A 大計畫，B-1- 或 B1- 開頭歸 B1 群組及 B 大計畫，C- 開頭歸 C 群組及 C 大計畫。群組小計用淺藍底，大計畫合計用深藍底，總計用黃底。
+- initSpreadsheet()：建立 4 個分頁、寫入標題列並凍結首列，重跑不清除已登記資料。
+- validateFormData()：在伺服器端檢查必填欄位、Email 和數字。總金額由伺服器重新計算。
+
+## index.html
+- 申請人：姓名、Email。
+- 活動資訊：計畫主持人下拉選單、依主持人連動的計畫名稱、唯讀計畫編碼、活動名稱、活動型態（課程、演講、研習、工作坊、社群共備、其他）、活動性質（講座、實作課程、戶外踏查、研習、社群共備）、活動日期、活動時間（如 09:00–12:00）、地點、預計學生人數、預計教師人數、活動內容說明。
+- 講師與場次可新增或刪除，每場含日期、時間、講師主題題目、講師姓名、內聘／外聘及節數。
+- 經費列可新增或刪除，每列含項目名稱、金額，底部自動加總。
+- 使用純 HTML、CSS、JavaScript。介面用淺色背景、淡色邊框，手機可用。
+- 以 google.script.run.submitRegistration(formData) 送出，成功顯示登記編號，失敗顯示可理解的原因。
+
+## 下拉選單示範資料（JSON）
+[
+  {"host":"王老師（示範）","code":"A1-1-1","name":"花蓮深耕計畫"},
+  {"host":"王老師（示範）","code":"A1-1-2","name":"跨領域創新計畫"},
+  {"host":"林老師（示範）","code":"A1-1-3","name":"永續發展計畫"},
+  {"host":"林老師（示範）","code":"B-1-1","name":"數位學習計畫"},
+  {"host":"陳老師（示範）","code":"C-1","name":"課程發展計畫"}
+]
+
+學校名稱：【你的學校名稱】
+學年度：【115 學年度】
+承辦人 Email：【你的 Email】
+
+請分別輸出完整的 Code.gs 和 index.html，並附初始化、部署和測試步驟。</pre>
+</div>
+</section>
+
+<section id="signup">
+<h2>練習二｜一般活動報名表</h2>
+<p>報名成功後立即寄確認信。活動前一天，GAS 時間觸發器自動寄行前通知。</p>
+<details><summary>先決定報名設定</summary>
+<table>
+<thead><tr><th>類別</th><th>可以選的設定</th></tr></thead>
+<tbody>
+<tr><td>基本欄位</td><td>姓名、Email、電話、服務學校、職稱。</td></tr>
+<tr><td>活動選擇</td><td>單場或多場、餐食、交通方式、自訂欄位。</td></tr>
+<tr><td>名額與時間</td><td>總名額、分場名額、候補、報名開放與截止時間。</td></tr>
+<tr><td>通知</td><td>成功確認信、承辦人通知、額滿通知、活動前一天行前通知。</td></tr>
+<tr><td>進階</td><td>限制 Email 網域、防重複報名、QR Code 報到。</td></tr>
+</tbody></table>
+</details>
+<div class="prompt">
+<h3>給 Gemini 的提示詞｜基本版</h3>
+<div class="actions"><button type="button">複製提示詞</button><span role="status"></span></div>
+<pre tabindex="0">請幫我做一個 Google Apps Script（GAS）的活動報名網頁，包含 Code.gs 和 index.html。
+
+## 活動資訊
+活動名稱：【填入活動名稱】
+主辦單位：【填入學校／單位名稱】
+活動日期及時間：【填入日期及時間】
+活動地點：【填入地點】
+報名截止：【填入截止日期及時間】
+名額上限：【填入人數，例如 50】
+承辦人 Email：【填入 Email】
+行前通知時間：【活動前一天的時段，例如 09:00～10:00】
+時區：Asia/Taipei
+
+## 報名欄位
+姓名、Email（檢查格式）、服務學校、職稱必填。聯絡電話與備註選填。餐食需求單選：葷食／素食／不需要。
+
+## 試算表
+1. 報名資料：報名編號、報名時間、姓名、Email、服務學校、職稱、聯絡電話、餐食需求、備註、狀態、行前通知寄送時間。
+2. 統計：項目、數值。統計報名人數、各餐食人數和各校人數。
+
+## 功能
+- 報名截止或額滿後關閉送出。Email 忽略大小寫及前後空白，禁止重複報名。送出時在伺服器重新驗證；並用 LockService 避免同時報名超收。
+- 成功寫入後，寄確認信給報名者，附報名編號、活動日期、時間、地點與主辦單位。另寄摘要給承辦人。
+- 用 installReminderTrigger() 建立可重複執行且不會重複建立的每日時間觸發器。sendPreEventReminders() 在活動前一天依 Asia/Taipei 判斷寄信，僅寄給狀態為「已確認」且尚未寄過的報名者，寫下寄送時間。信中包含活動資訊及行前提醒【填入報到、交通或攜帶物品】。請說明如何以測試帳號單獨驗證寄信。
+- Code.gs 提供 CONFIG（試算表 ID 先留空）、doGet()、submitRegistration()、getStatus()、initSpreadsheet() 和上面的寄信函式。初始化重跑時保留既有資料。
+- index.html 採淺色響應式版面，顯示活動資訊、目前報名人數和截止狀態。成功送出顯示報名編號，失敗提供明確提示。
+
+請輸出完整的兩個檔案，並列出試算表初始化、觸發器設定和部署步驟。</pre>
+</div>
+<div class="prompt">
+<h3>給 Gemini 的提示詞｜多場次與候補</h3>
+<div class="actions"><button type="button">複製提示詞</button><span role="status"></span></div>
+<pre tabindex="0">請幫我做多場次活動報名網頁，使用 Google Apps Script 和 Google 試算表。請輸出 Code.gs、Config.gs、EmailService.gs、index.html 的完整程式碼。
+
+活動名稱：【填入】｜主辦單位：【填入】｜報名截止：【填入日期及時間】｜承辦人 Email：【填入】｜時區：Asia/Taipei。
+場次設定：A 場【主題、日期、時間、地點、名額】；B 場【主題、日期、時間、地點、名額】；C 場【主題、日期、時間、地點、名額】。
+
+欄位：姓名、Email、服務學校、職稱、選填電話、可複選的場次、每場獨立餐食選項、選填特殊需求。
+工作表：
+1. 報名資料：報名編號、報名時間、姓名、Email、服務學校、職稱、電話、各選定場次、餐食、特殊需求、各場狀態、各場通知寄送時間。
+2. 場次統計：場次名稱、名額、已報名、候補人數、葷食、素食、不需要。
+3. 學校統計：學校名稱、報名人數。
+
+每場獨立計算名額。額滿後，在介面顯示「額滿」，提供明確的「加入候補」選項。用同一 Email 防止重複報名；送出時加鎖檢查截止及名額。寫入後寄信給報名者，分別列出已確認和候補場次，並通知承辦人。用每日時間觸發器按各場日期判斷，只向該場已確認的報名者寄活動前一天的行前通知。以「報名編號＋場次」去重，保存成功寄送時間。請提供可重複執行且不重複建立觸發器的安裝函式。
+
+Code.gs 放 doGet、submitRegistration、getStatus、initSpreadsheet 與統計邏輯；Config.gs 放場次、截止、通知信、試算表 ID（留空）；EmailService.gs 放確認信、行前通知和觸發器；index.html 放響應式表單。附上設定與測試步驟。</pre>
+</div>
+</section>
+
+<section id="deploy">
+<h2>部署與測試</h2>
+<ol>
+<li>新建 Google 試算表。記下網址 <code>/d/</code> 和 <code>/edit</code> 之間的試算表 ID，從「擴充功能 → Apps Script」進入編輯器。</li>
+<li>把 Gemini 產出的主程式貼進 <code>Code.gs</code>。需要 <code>Config.gs</code>、<code>EmailService.gs</code> 等檔案時，用「＋ → 指令碼」逐一新增。填好試算表 ID、通知 Email 等設定。</li>
+<li>用「＋ → HTML」新增 <code>index</code>，把網頁程式碼貼進去。儲存所有檔案。Apps Script 的同一專案內各個 <code>.gs</code> 檔可以直接共用函式。</li>
+<li>在函式選單執行 <code>initSpreadsheet</code>。核對專案程式與權限，完成授權後，回試算表確認分頁和標題列。報名練習另執行安裝提醒觸發器的函式，確認專案時區。</li>
+<li>點「部署 → 新增部署作業 → 網頁應用程式」。依學校政策設定可存取的對象，如課堂需要且政策允許，可選「所有人」。若要由專案帳號寫入試算表及寄信，可選「以我的身分執行」。部署後複製網頁應用程式網址。</li>
+<li>用測試資料和自己的測試信箱送出。活動登記要核對主表、場次明細、兩張統計與承辦人信件。報名表要核對報名紀錄、額滿或截止判斷、確認信及行前通知的測試結果。</li>
+<li>改程式後，從「部署 → 管理部署作業 → 編輯」選「新版本」再部署。更新既有部署可沿用原網址。</li>
+</ol>
+<p><a href="https://developers.google.com/apps-script/guides/web">Google 網頁應用程式說明</a> · <a href="https://developers.google.com/apps-script/guides/triggers/installable">Google 時間觸發器說明</a></p>
+</section>
+
+<section id="troubleshooting">
+<h2>常見問題</h2>
+<table>
+<thead><tr><th>遇到什麼</th><th>先檢查這裡</th></tr></thead>
+<tbody>
+<tr><td>找不到 index</td><td>確認新增的是 HTML 檔，名稱輸入 <code>index</code>，副檔名由編輯器加上。</td></tr>
+<tr><td>試算表收不到資料</td><td>核對 <code>SPREADSHEET_ID</code>、部署身分的寫入權限，以及 Apps Script 的執行紀錄。</td></tr>
+<tr><td>下拉選單空白或名額未更新</td><td>確認計畫資料陣列已填好。報名版確認前端呼叫 <code>getStatus()</code>，送出時也有在伺服器重查名額。</td></tr>
+<tr><td>寄信或授權失敗</td><td>檢查執行紀錄、信箱地址、寄信配額和專案授權。行前通知還要核對觸發器、時區及寄送紀錄。</td></tr>
+<tr><td>新版沒有生效</td><td>更新既有部署並選「新版本」，再開啟正式部署網址。</td></tr>
+<tr><td>找不到其他 .gs 裡的函式</td><td>確認檔案都已新增到同一專案，並核對函式名及大小寫。</td></tr>
+</tbody></table>
+<h3>接著可以請 Gemini 加的功能</h3>
+<p>把目前的程式碼和要改的需求一起交給 Gemini，例如「加 QR Code 報到」、「新增取消與候補遞補」、「加入 CSV 匯出」或「增加住宿選項」。請它列出要改的檔案，並保留原有流程。</p>
+</section>
+</main>
+<script>
+for (const card of document.querySelectorAll('.prompt')) {
+  const button = card.querySelector('button');
+  const status = card.querySelector('[role="status"]');
+  const prompt = card.querySelector('pre');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.textContent);
+      status.textContent = '已複製，可貼到 Gemini。';
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(prompt);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = '已選取提示詞，請按 Ctrl+C 或 ⌘C 複製。';
+    }
+  });
+}
+</script>
+</body>
+</html>
