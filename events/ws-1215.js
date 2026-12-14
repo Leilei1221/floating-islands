@@ -63,9 +63,11 @@ WS.setEvent({
         }
       ]
     },
-    workshop: {slot: '開場＋操作課 ④',
+    workshop: {name: 'Claude AI島', slot: '開場＋操作課 ④',
       task: '開場：完成 Claude 申請帳號、登入，認識成品、專案、Skill、連接器等操作設定。操作課 ④：在 Claude 安裝、呼叫、編輯 Skill，並設計自己的 Skill。'},
-    farm: {slot: '第 5 節'}, observatory: {slot: '第 6 節・付費版示範'},
-    factory: {slot: '操作課 ②③'}, crystal: {slot: '操作課 ①②'}
+    farm: {name: 'Excel 預算區', slot: '第 5 節'}, observatory: {name: 'Muse AI', slot: '第 6 節・付費版示範'},
+    factory: {name: 'GAS自動化', slot: '操作課 ②③'}, crystal: {name: 'gemini AI', slot: '操作課 ①②'},
+    forest: {name: 'chatgpt AI'},
+    portal: {name: '連接器設定'}
   }
 });
