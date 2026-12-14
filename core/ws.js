@@ -8,8 +8,9 @@ window.WS = {
     const q = new URLSearchParams(location.search).get('event') || '';
     return /^[a-z0-9-]{1,40}$/.test(q) ? q : 'ws-1215';
   },
-  loadEvent(prefix) {
-    document.write('<script src="' + prefix + 'events/' + this.eventId() + '.js"><\/script>');
+  loadEvent(prefix, version) {
+    const query = version ? '?v=' + encodeURIComponent(version) : '';
+    document.write('<script src="' + prefix + 'events/' + this.eventId() + '.js' + query + '"><\/script>');
   },
   loadIslands(prefix) {
     if (!this.event) return;

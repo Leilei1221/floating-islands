@@ -78,6 +78,7 @@ h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:0}
 .panel-head{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 18px;background:#fff8eb;border-bottom:1px solid #e3cfb2}
 .panel-head h2{margin:0;font-size:22px}
 .panel-body{padding:8px 20px 28px}
+.note-document{display:block;width:100%;height: min(68vh, 48rem);margin:12px 0;border:1px solid #e3cfb2;border-radius:12px;background:#f6f8f5}
 .panel-body h3{font-size:19px;margin:22px 0 8px}
 .grid{display:grid;gap:18px}
 figure{margin:0;background:#fff8e9;border:1px solid #e3cfb2;border-radius:12px;padding:12px}
@@ -119,9 +120,9 @@ li a.url{color:#6b4c95;text-decoration:underline;text-underline-offset:2px;overf
 /* 手機畫面小，人數改放在教室下方一條，不壓到走到左邊的引導員 */
 @media (max-width:680px){.headcount{position:relative;left:auto;bottom:auto;display:block;border-radius:0;border:0;border-top:1px solid #e3cfb2;text-align:center;box-shadow:none}}
 </style>
-<script src="core/ws.js"></script>
+<script src="core/ws.js?v=notes-20261214"></script>
 <script src="core/presence.js"></script>
-<script>WS.loadEvent("");</script>
+<script>WS.loadEvent("", "notes-20261214");</script>
 <script>WS.loadIslands("");</script>
 <script>window.ISLAND_DATA = WS.build("");</script>
 </head>
@@ -213,7 +214,17 @@ const ZONES=[
   {key:'notes',icon:'📝',name:'筆記區',hint:noteFiles.length?'使用說明':'重點、小撇步、提示詞',unit:noteFiles.length?'項內容':'則筆記',
    count:()=>noteFiles.length+(pg.points||[]).length+(d.notes||[]).length+(d.prompts||[]).length,
    render(b){
-     noteFiles.forEach(file=>{const a=el('a','btn','📄 '+file.label);a.href=href(file.file);b.appendChild(a)});
+     noteFiles.forEach(file=>{
+       const url=href(file.file);
+       const a=el('a','btn','另開分頁閱讀｜'+file.label);
+       a.href=url;
+       a.target='_blank';
+       a.rel='noopener';
+       const frame=el('iframe','note-document');
+       frame.title=file.label;
+       frame.src=url;
+       b.append(a,frame);
+     });
      if((pg.points||[]).length){b.appendChild(el('h3',null,'重點'));const u=el('ul');pg.points.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
      if((d.notes||[]).length){b.appendChild(el('h3',null,'小撇步'));const u=el('ul');d.notes.forEach(p=>u.appendChild(linkLi(p)));b.appendChild(u)}
      if((d.prompts||[]).length){b.appendChild(el('h3',null,'提示詞'));d.prompts.forEach(p=>{const box=el('div','prompt');box.appendChild(el('strong',null,p.label||'提示詞'));box.appendChild(el('pre',null,p.text));
