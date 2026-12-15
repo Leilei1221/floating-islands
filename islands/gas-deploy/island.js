@@ -6,7 +6,8 @@ WS.island({
   info: '把 AI 給的程式變成學校的網頁。',
   task: '先用 Gemini 製作活動申請與登記網頁，再練習製作一般活動報名表，部署在 GAS 上。',
   handouts: [
-    {label: '活動登記示範表單', url: 'https://script.google.com/macros/s/AKfycbwotpbiFN44jYAMn9uxhipk1j5BrL-FIbrVQVbGfKzFY4cTwXYeD-x4fisNpM2dTQa0uA/exec', tv: true}
+    {label: '活動登記示範表單', url: 'https://script.google.com/macros/s/AKfycbwotpbiFN44jYAMn9uxhipk1j5BrL-FIbrVQVbGfKzFY4cTwXYeD-x4fisNpM2dTQa0uA/exec', tv: true},
+    {label: 'AI 工作坊報名表', url: 'https://bit.ly/4AQWYDA', tv: true}
   ],
   noteFiles: [{label: 'Gemini × GAS：活動登記與活動報名', file: 'files/gemini-gas-workshop.html', allowClipboard: true}],
   videos: [
